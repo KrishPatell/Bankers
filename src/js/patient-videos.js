@@ -1,6 +1,6 @@
 // Home "Patient Experiences" carousel. The template ships the last hand-picked
 // videos as a fallback; this swaps in the channel's newest uploads from the
-// Worker feed, and loads a YouTube player only when a visitor presses play.
+// Worker feed. Video taps open the matching YouTube video directly.
 (() => {
   const root = document.querySelector("[data-patient-videos]");
   if (!root) return;
@@ -56,22 +56,6 @@
   }, { passive: true });
   window.addEventListener("resize", updateNav);
 
-  track.addEventListener("click", (event) => {
-    const button = event.target.closest(".patient-video-play");
-    // Cards are real YouTube links so they still work without this script;
-    // modified clicks keep the browser's open-in-new-tab behaviour.
-    if (!button || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(button.dataset.videoId)}?autoplay=1&rel=0`;
-    iframe.title = button.dataset.videoTitle || "YouTube video";
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-    iframe.allowFullscreen = true;
-    iframe.className = "patient-video-frame";
-    button.replaceWith(iframe);
-    iframe.focus();
-  });
-
   updateNav();
 
   fetch("/api/youtube-feed")
@@ -80,8 +64,7 @@
       const videos = (data.ok && Array.isArray(data.latest) ? data.latest : [])
         .filter((video) => /^[\w-]{11}$/.test(video.id || ""))
         .slice(0, LIMIT);
-      // Never replace a playing fallback video mid-watch.
-      if (!videos.length || track.querySelector(".patient-video-frame")) return;
+      if (!videos.length) return;
       track.innerHTML = videos.map(card).join("");
       track.scrollLeft = 0;
       updateNav();
