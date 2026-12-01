@@ -491,18 +491,21 @@ def check_hospital_hours(pages):
             fail("%s: missing Hospital Timings block" % route)
             continue
         text = re.sub(r"<[^>]+>", " ", timing.group(1))
+        expected_display = (r"8\s*:\s*00.*7\s*:\s*00"
+                            if route == "/contact-us"
+                            else re.escape(targets[route]["display"]))
         if (not re.search(r"Monday\s*-\s*Saturday", text, re.I)
-                or not re.search(r"8\s*:\s*00.*7\s*:\s*00", text, re.S | re.I)
+                or not re.search(expected_display, text, re.S | re.I)
                 or not re.search(r"Sunday\s*\(Closed\)", text, re.I)):
-            fail("%s: Hospital Timings block is not Monday-Saturday 08:00-19:00"
-                 % route)
+            fail("%s: Hospital Timings block does not match %s"
+                 % (route, targets[route]["display"]))
         if route != "/contact-us":
             display = targets[route]["display"]
             if html.count(display) < 2:
                 fail("%s: confirmed hours are not present in both public timing surfaces"
                      % route)
     if seen == set(targets) and not failures:
-        note("confirmed 08:00-19:00 hospital timing blocks pass for both branches and contact page")
+        note("confirmed branch-specific hospital timing blocks pass for both branches and contact page")
 
 
 def check_submit_controls(pages):

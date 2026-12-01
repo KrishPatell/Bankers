@@ -46,8 +46,8 @@ STATIC_META = {
         "desc": "Explore treatment information for varicose veins, knee pain, enlarged prostate, piles, fibroadenoma and other vascular or musculoskeletal conditions at Bankers Vascular Centre.",
     },
     "about-banker-vascular-center.html": {
-        "title": "About Bankers Vascular Centre | Interventional Radiology Care",
-        "desc": "Learn about Bankers Vascular Centre, its interventional radiology approach, clinical team and minimally invasive treatment services in Gujarat.",
+        "title": "About Bankers Vascular Centre | Ahmedabad, Vadodara & Gujarat",
+        "desc": "Learn about Bankers Vascular Centre in Ahmedabad and Vadodara, our interventional radiology services, minimally invasive treatments and Gujarat OPD network.",
     },
     "contact-us.html": {
         "title": "Contact Bankers Vascular Centre | Appointments & Locations",
@@ -85,7 +85,10 @@ STATIC_META = {
         "title": "BnG Con 2025 | Bankers Vascular Centre",
         "desc": "Learn about BnG Con 2025, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
     },
-    "bng-con-2026.html": {\n        "title": "BnG Conference 2026 | Bankers Vascular Centre",\n        "desc": "Join BnG Conference 2026 by Bankers Vascular Centre, an annual virtual medical conference exploring medical innovations, interventional radiology and minimally invasive healthcare. Watch live on Facebook and YouTube.",\n    },
+    "bng-con-2026.html": {
+        "title": "BnG Conference 2026 | Bankers Vascular Centre",
+        "desc": "Join BnG Conference 2026 by Bankers Vascular Centre, an annual virtual medical conference exploring medical innovations, interventional radiology and minimally invasive healthcare. Watch live on Facebook and YouTube.",
+    },
     "bng-conference-november-2024.html": {
         "title": "BnG Conference November 2024 | Bankers Vascular Centre",
         "desc": "Highlights from the November 2024 BnG Conference at Bankers Vascular Centre.",
@@ -2159,7 +2162,11 @@ def build_shells(pages, cms, binder, assets):
         if page == "training.html":
             source_html = customise_training(source_html)
         html = prepare_shell(source_html, cms, binder, page)
-        if page == "book-appointment.html":
+        if page in {
+                "book-appointment.html",
+                "book-appointment-ahmedabad.html",
+                "book-appointment-vadodara.html",
+        }:
             html = customise_booking_page(html)
         if page == "nanofat-for-joint-pain.html":
             html = nanofat.customise_shell(html)
@@ -2805,6 +2812,33 @@ def add_page_schema(html, url, spec=None, item=None):
         "about": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
         "breadcrumb": {"@id": canonical_url + "#breadcrumb"},
     }]
+    if url == "/about-banker-vascular-center":
+        # Keep the existing shared Organization and branch entities as the
+        # single source of truth. The AboutPage only references them; it does
+        # not create duplicate Hospital/MedicalClinic nodes.
+        graph[1].update({
+            "@type": ["AboutPage", "WebPage"],
+            "name": "About Bankers Vascular Centre",
+            "description": STATIC_META["about-banker-vascular-center.html"]["desc"],
+            "mainEntity": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
+            "mentions": [
+                {"@id": ENTITY_SCHEMA.ENTITY_IDS["ahmedabad_location"]},
+                {"@id": ENTITY_SCHEMA.ENTITY_IDS["vadodara_location"]},
+            ],
+        })
+        graph.append({
+            "@type": "ItemList",
+            "@id": canonical_url + "#hospital-locations",
+            "name": "Bankers Vascular Centre hospital locations",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1,
+                 "name": "Ahmedabad – Satellite",
+                 "item": {"@id": ENTITY_SCHEMA.ENTITY_IDS["ahmedabad_location"]}},
+                {"@type": "ListItem", "position": 2,
+                 "name": "Vadodara – Akota",
+                 "item": {"@id": ENTITY_SCHEMA.ENTITY_IDS["vadodara_location"]}},
+            ],
+        })
     if url == "/":
         locations = []
         for key in ENTITY_SCHEMA.LOCATIONS:
