@@ -85,10 +85,7 @@ STATIC_META = {
         "title": "BnG Con 2025 | Bankers Vascular Centre",
         "desc": "Learn about BnG Con 2025, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
     },
-    "bng-con-2026.html": {
-        "title": "BnG Con 2026 | Bankers Vascular Centre",
-        "desc": "Learn about BnG Con 2026, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
-    },
+    "bng-con-2026.html": {\n        "title": "BnG Conference 2026 | Bankers Vascular Centre",\n        "desc": "Join BnG Conference 2026 by Bankers Vascular Centre, an annual virtual medical conference exploring medical innovations, interventional radiology and minimally invasive healthcare. Watch live on Facebook and YouTube.",\n    },
     "bng-conference-november-2024.html": {
         "title": "BnG Conference November 2024 | Bankers Vascular Centre",
         "desc": "Highlights from the November 2024 BnG Conference at Bankers Vascular Centre.",
@@ -1752,55 +1749,167 @@ def add_bng_con_2026_nav(html, current=False):
 
 
 def customise_bng_con_2026(html):
-    """Turn the 2025 conference shell into a safe 2026 announcement page."""
+    """Turn the existing conference shell into a scoped 2026 page."""
+    html = html.replace("<body>", '<body class="conference-2026-page">', 1)
     old_nav = ('<a href="/bng-con-2025" aria-current="page" '
                'class="nav-dropdown-link w-dropdown-link w--current">'
                'BnG Con 2025</a>')
     html = html.replace(old_nav, '__BNG_CON_2025_NAV__', 1)
     html = html.replace("BnG Con 2025", "BnG Con 2026")
     html = html.replace("BnGcon 2025", "BnGcon 2026")
-    html = html.replace("BnG conference December 2025", "BnG conference 2026")
-    html = re.sub(r"Complimentary free treatment for obesity .*?<br>",
-                  "Event details, registration information, and participation opportunities for BnG Con 2026 will be announced soon.<br>",
-                  html, count=1)
-    html = re.sub(r"Our conference has viewership.*?watch conference online\.<br>",
-                  "Registration details and the live-stream links for BnG Con 2026 will be published here soon.<br>",
-                  html, count=1, flags=re.S)
-    html = html.replace("28th December Sunday<br>9 am onwards",
-                        "Date and timings to be announced")
-    html = html.replace("Free but compulsory.", "To be announced.")
-    html = html.replace('href="documents/brochure.pdf"',
-                        'href="#" aria-disabled="true"', 1)
+    html = html.replace("BnG conference December 2025", "BnG Conference 2026 — Details &amp; Registration")
+    html = html.replace(
+        "Complimentary free treatment for obesity &amp; hair fall for first 5 doctors ( one question should be asked during live talked to become eligible for free treatment)<br>",
+        "Date, time, speakers and agenda: To Be Announced.<br>")
+    html = html.replace("28th December Sunday<br>9 am onwards", "Coming Soon")
+    html = html.replace("Free but compulsory.", "Coming Soon")
+    html = html.replace('href="documents/brochure.pdf"', 'href="#" aria-disabled="true"', 1)
     html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
                         'href="#" aria-disabled="true"')
     html = html.replace("Download Brochure", "Brochure Coming Soon")
-    html = html.replace('<div class="div-block-37">',
-                        '<div class="div-block-37" hidden>', 1)
+
     html = html.replace(
-        '.big-video iframe,\n.big-video img {',
-        '.conference-video-placeholder {\n'
-        '  display: flex;\n'
-        '  align-items: center;\n'
-        '  justify-content: center;\n'
-        '  box-sizing: border-box;\n'
-        '  padding: 32px;\n'
-        '  background: #e9f3f4;\n'
-        '  color: #365d6c;\n'
-        '  text-align: center;\n'
-        '  font-size: clamp(18px, 3vw, 28px);\n'
-        '}\n'
-        '.big-video iframe,\n.big-video img {', 1)
+        'class="about-hero-section about satya"',
+        'class="about-hero-section about satya conference-2026-hero"', 1)
+    html = re.sub(
+        r'(<h1[^>]*class="breadcrumb-heading-3"[^>]*>).*?(</h1>)',
+        r'\1BnG Con 2026<br>Virtual conference\2',
+        html, count=1, flags=re.S)
+
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
         '<div class="big-video conference-video-placeholder" role="status">'
-        'Live stream details for BnG Con 2026 will be available here soon.</div>',
+        'Live stream details for BnG Conference 2026 will be available here soon.</div>'
+        '<div class="conference-video-socials" aria-label="Conference social links">'
+        '<a class="conference-video-social-card" href="https://www.facebook.com/BankersVascularCentre/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
+        '<img src="images/facebook.svg" width="34" height="34" loading="lazy" alt="Facebook"><span>Watch on Facebook</span></a>'
+        '<a class="conference-video-social-card" href="https://www.youtube.com/channel/UC6UCazRbcXgkVpIP6bhk74g" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on YouTube">'
+        '<img src="images/mdi_youtube.svg" width="34" height="34" loading="lazy" alt="YouTube"><span>Watch on YouTube</span></a>'
+        '</div>',
         html, count=1, flags=re.S)
-    html = html.replace('/bng-con-2025', '/bng-con-2026')
+
+    editorial = '''
+      <section class="conference-editorial-section" aria-labelledby="conference-about-heading">
+        <div class="conference-section-inner">
+          <p class="conference-eyebrow">ABOUT BnG CONFERENCE 2026</p>
+          <h2 id="conference-about-heading">Beyond Surgery. Beyond Boundaries.</h2>
+          <div class="conference-about-copy">
+            <p>Bankers Vascular Centre proudly presents BnG Conference 2026, continuing its annual tradition of medical education, innovation and knowledge sharing.</p>
+            <p>BnG Conference brings together medical expertise, scientific discussions, clinical experiences and advancements in interventional radiology and minimally invasive healthcare.</p>
+            <p>Following the success of our previous annual conferences, BnG Conference 2026 continues our commitment to spreading medical knowledge and creating awareness through an accessible global virtual platform.</p>
+            <p>Join us live on Facebook and YouTube from anywhere in the world.</p>
+          </div>
+          <div class="conference-highlights" aria-labelledby="conference-highlights-heading">
+            <div>
+              <p class="conference-eyebrow">CONFERENCE HIGHLIGHTS</p>
+              <h2 id="conference-highlights-heading">A focused virtual learning experience</h2>
+            </div>
+            <ul class="conference-highlight-list">
+              <li>Global Virtual Medical Conference</li>
+              <li>Medical Innovations and Advancements</li>
+              <li>Expert Medical Discussions</li>
+              <li>Interventional Radiology</li>
+              <li>Minimally Invasive Treatment Awareness</li>
+              <li>Clinical Insights</li>
+              <li>Facebook &amp; YouTube Live Streaming</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="conference-legacy-section" id="conference-legacy" aria-labelledby="conference-legacy-heading">
+        <div class="conference-section-inner">
+          <p class="conference-eyebrow">OUR CONFERENCE LEGACY</p>
+          <h2 id="conference-legacy-heading">A continuing tradition of knowledge sharing</h2>
+          <div class="conference-legacy-grid">
+            <article class="conference-legacy-card">
+              <a href="/bng-conference-november-2024" class="conference-legacy-card-media" aria-label="Open BnG Con 2024"><span>2024</span></a>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">2024</p><h3>BnG Con 2024</h3><p>Explore the Satyamev Jayate conference page, its event story and recorded sessions.</p><div class="conference-card-links"><a href="/bng-conference-november-2024" class="conference-text-link">Open BnG Con 2024</a><a href="https://www.youtube.com/watch?v=BE1U7iyxnuQ" class="conference-text-link" target="_blank" rel="noopener">Watch video</a></div></div>
+            </article>
+            <article class="conference-legacy-card">
+              <a href="/bng-con-2025" class="conference-legacy-card-media" aria-label="Open BnG Con 2025"><span>2025</span></a>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">2025</p><h3>BnG Con 2025</h3><p>Explore the annual virtual conference page, live-stream format and event details.</p><div class="conference-card-links"><a href="/bng-con-2025" class="conference-text-link">Open BnG Con 2025</a><a href="https://www.youtube.com/watch?v=KRl2b6U8QPc" class="conference-text-link" target="_blank" rel="noopener">Watch video</a></div></div>
+            </article>
+            <article class="conference-legacy-card conference-legacy-card--current">
+              <a href="/bng-con-2026" class="conference-legacy-card-media" aria-label="Open BnG Con 2026"><span>2026</span></a>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Beyond Surgery. Beyond Boundaries. Conference details, speakers and agenda: Coming Soon.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
+            </article>
+          </div>
+        </div>
+      </section>
+'''
+    html = re.sub(r'<section class="section-2 c">.*?</section>\s*<section id="contact"',
+                  editorial + '      <section id="contact"', html, count=1, flags=re.S)
+
+    html = re.sub(
+        r'<section class="team-member-section">.*?</section>\s*<div class="div-block-32">',
+        '''<section class="conference-status-section" aria-labelledby="conference-status-heading">
+        <div class="conference-section-inner conference-status-inner">
+          <p class="conference-eyebrow">PROGRAMME UPDATE</p>
+          <h2 id="conference-status-heading">Speakers and agenda</h2>
+          <p>Speaker profiles and the detailed agenda will be published here once confirmed.</p>
+          <p class="conference-status-label">To Be Announced</p>
+        </div>
+      </section>
+      <div class="div-block-32">''', html, count=1, flags=re.S)
+
+    custom_css = '''
+<style id="conference-2026-styles">
+  .conference-2026-page { --conference-teal: #00687B; --conference-navy: #10283d; --conference-red: #d84c58; }
+  .conference-2026-page .conference-2026-hero { background-color: #d9eff1; }
+  .conference-2026-page .conference-2026-hero .breadcrumb-heading-3 { color: var(--conference-navy); max-width: 760px; }
+  .conference-2026-page .conference-theme { color: var(--conference-teal); font-size: .66em; letter-spacing: .02em; }
+  .conference-2026-page .conference-subtitle { display: inline-block; margin-top: .16em; color: #49616c; font-size: .42em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .conference-2026-page .conference-hero-details { margin: 22px 0 26px; color: #294b5a; font-size: 17px; line-height: 1.75; }
+  .conference-2026-page .conference-hero-details a { color: var(--conference-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .conference-2026-page .conference-video-placeholder { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; min-height: 280px; aspect-ratio: 16 / 9; margin: 0 auto !important; padding: 32px; border: 1px solid #b8d9dd; border-radius: 18px; background: linear-gradient(135deg, #e8f5f5, #f8fbfb); color: #365d6c; text-align: center; font-size: clamp(18px, 3vw, 28px); font-weight: 700; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
+  .conference-2026-page .conference-video-socials { display: flex; align-items: flex-start; justify-content: center; gap: 22px; margin: 22px auto 0; }
+  .conference-2026-page .conference-video-social-card { display: flex; width: 142px; min-height: 112px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 15px 10px; border: 1px solid #edf0f2; border-radius: 16px; background: #fff; color: var(--conference-navy); box-shadow: 0 9px 22px rgba(16, 40, 61, .12); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; transition: box-shadow .2s ease, transform .2s ease; }
+  .conference-2026-page .conference-video-social-card:hover, .conference-2026-page .conference-video-social-card:focus-visible { box-shadow: 0 13px 28px rgba(16, 40, 61, .18); transform: translateY(-2px); }
+  .conference-2026-page .conference-video-social-card img { width: 34px; height: 34px; object-fit: contain; }
+  .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 92px 24px; }
+  .conference-2026-page .conference-editorial-section { background: #fff; }
+  .conference-2026-page .conference-section-inner { width: min(1120px, 100%); margin: 0 auto; }
+  .conference-2026-page .conference-eyebrow { margin: 0 0 14px; color: var(--conference-red); font-size: 13px; font-weight: 800; letter-spacing: .15em; }
+  .conference-2026-page .conference-section-inner h2 { margin: 0 0 24px; color: var(--conference-navy); font-size: clamp(30px, 4vw, 52px); line-height: 1.1; }
+  .conference-2026-page .conference-about-copy { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 48px; max-width: 980px; color: #36515d; font-size: 17px; line-height: 1.75; }
+  .conference-2026-page .conference-about-copy p { margin: 0; }
+  .conference-2026-page .conference-highlights { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: 48px; padding: 46px; border-radius: 24px; background: var(--conference-navy); color: #fff; }
+  .conference-2026-page .conference-highlights h2 { color: #fff; font-size: clamp(26px, 3vw, 40px); }
+  .conference-2026-page .conference-highlight-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 28px; margin: 0; padding: 0; list-style: none; color: #d9eef0; font-size: 16px; line-height: 1.5; }
+  .conference-2026-page .conference-highlight-list li { position: relative; padding-left: 22px; }
+  .conference-2026-page .conference-highlight-list li::before { position: absolute; top: .55em; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--conference-red); content: ""; }
+  .conference-2026-page .conference-legacy-section { background: #f3f8f8; }
+  .conference-2026-page .conference-legacy-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .conference-2026-page .conference-legacy-card { overflow: hidden; border: 1px solid #d5e5e7; border-radius: 20px; background: #fff; box-shadow: 0 14px 34px rgba(16, 40, 61, .08); }
+  .conference-2026-page .conference-legacy-card-media { display: flex; width: 100%; height: 220px; align-items: center; justify-content: center; background: linear-gradient(135deg, #0b5367, #10283d); color: #fff; font-size: 74px; font-weight: 800; text-decoration: none; transition: filter .2s ease, transform .2s ease; }
+  .conference-2026-page .conference-legacy-card-media:hover, .conference-2026-page .conference-legacy-card-media:focus-visible { filter: brightness(1.12); }
+  .conference-2026-page .conference-legacy-card-content { padding: 24px; }
+  .conference-2026-page .conference-legacy-year { margin: 0 0 8px; color: var(--conference-red); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+  .conference-2026-page .conference-legacy-card h3 { margin: 0 0 10px; color: var(--conference-navy); font-size: 24px; }
+  .conference-2026-page .conference-legacy-card p:not(.conference-legacy-year) { margin: 0 0 18px; color: #49616c; line-height: 1.6; }
+  .conference-2026-page .conference-card-links { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+  .conference-2026-page .conference-text-link { color: var(--conference-teal); font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+  .conference-2026-page .conference-status-section { background: #fff; text-align: center; }
+  .conference-2026-page .conference-status-inner { max-width: 760px; }
+  .conference-2026-page .conference-status-inner p:not(.conference-eyebrow):not(.conference-status-label) { color: #49616c; font-size: 17px; line-height: 1.65; }
+  .conference-2026-page .conference-status-label { display: inline-block; margin: 8px 0 0; padding: 12px 20px; border-radius: 999px; background: #eaf4f5; color: var(--conference-teal); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  @media screen and (max-width: 767px) {
+    .conference-2026-page .conference-hero-details { font-size: 15px; }
+    .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
+    .conference-2026-page .conference-video-socials { gap: 14px; }
+    .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
+    .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 64px 18px; }
+    .conference-2026-page .conference-about-copy, .conference-2026-page .conference-highlights, .conference-2026-page .conference-legacy-grid { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-highlights { gap: 28px; padding: 28px 22px; border-radius: 18px; }
+    .conference-2026-page .conference-highlight-list { grid-template-columns: 1fr; }
+  }
+</style>
+'''
+    html = html.replace('</head>', custom_css + '</head>', 1)
     html = html.replace('__BNG_CON_2025_NAV__',
                         '<a href="/bng-con-2025" class="nav-dropdown-link w-dropdown-link">'
                         'BnG Con 2025</a>', 1)
     return html
-
 
 LOVE_U_ZINDAGI_GUJARAT = [
     ("Patan Ni Vav — Reversal of Taj Mahal", "https://loveuzindagiorg.wordpress.com/2015/11/20/%e0%aa%aa%e0%aa%be%e0%aa%9f%e0%aa%a3-%e0%aa%a8%e0%ab%80-%e0%aa%b5%e0%aa%be%e0%aa%b5-reversal-of-tajmahal/", "https://mohalbankerdotcom.files.wordpress.com/2015/11/img_20241.jpg"),
