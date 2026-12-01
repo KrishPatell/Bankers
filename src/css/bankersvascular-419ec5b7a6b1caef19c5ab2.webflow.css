@@ -17664,6 +17664,71 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:focu
   transform: translateY(-2px);
 }
 
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 1) {
+  border-color: #d6c36e;
+  background: #d6c36e;
+  color: #163f50;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 2) {
+  border-color: #5eb4c3;
+  background: #5eb4c3;
+  color: #ffffff;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 3) {
+  border-color: #4f7034;
+  background: #4f7034;
+  color: #ffffff;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 4) {
+  border-color: #f8dfc6;
+  background: #f8dfc6;
+  color: #164b63;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 5) {
+  border-color: #2f6b7c;
+  background: #2f6b7c;
+  color: #ffffff;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 1):hover,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 1):focus-visible {
+  border-color: #b8a550;
+  background: #c7b35e;
+  color: #123f54;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 2):hover,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 2):focus-visible {
+  border-color: #368f9f;
+  background: #4aa7b7;
+  color: #ffffff;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 3):hover,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 3):focus-visible {
+  border-color: #3b5b26;
+  background: #46652e;
+  color: #ffffff;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 4):hover,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 4):focus-visible {
+  border-color: #e8c9a9;
+  background: #f2d3b5;
+  color: #123f54;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 5):hover,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-treatment-links-grid a:nth-child(5n + 5):focus-visible {
+  border-color: #215a6b;
+  background: #286274;
+  color: #ffffff;
+}
+
 html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principles-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
