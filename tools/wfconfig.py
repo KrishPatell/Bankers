@@ -18,40 +18,6 @@ SITE_URL = "https://bankersvascular.com"
 
 BRAND_TITLE = "| Bankers Vascular Centre"
 
-# Last meaningful source/config change for public shell pages, audited against
-# the production commit history. CMS-backed pages use each row's `Updated On`
-# value instead; these dates keep static URLs from inheriting the build date.
-SITEMAP_LASTMOD = {
-    "index.html": "2026-11-23",
-    "about-banker-vascular-center.html": "2026-11-18",
-    "bng-con-2025.html": "2026-10-29",
-    "bng-conference-november-2024.html": "2026-10-29",
-    "cancellation-refund-policy.html": "2026-10-29",
-    "contact-us.html": "2026-11-24",
-    "departments.html": "2026-10-29",
-    "interview-of-patients-after-g-a-e-procedure.html": "2026-10-29",
-    "privacy-policy.html": "2026-10-29",
-    "products.html": "2026-11-26",
-    "training.html": "2026-11-23",
-    "youtube.html": "2026-09-25",
-    "book-appointment.html": "2026-11-24",
-    "book-appointment-ahmedabad.html": "2026-11-24",
-    "book-appointment-vadodara.html": "2026-11-24",
-    "nanofat-for-joint-pain.html": "2026-10-13",
-    "dr-mohal-banker-award.html": "2026-11-18",
-    "bankers-notes.html": "2026-08-13",
-    # This shell reuses products.html, whose monthly OPD plan is the latest
-    # meaningful content dependency.
-    "services-gujarat.html": "2026-11-26",
-}
-
-# Routes whose rendered output intentionally reuses another source page.
-# Verification resolves the dependency's latest Git source date rather than
-# validating the sitemap date against this map alone.
-SITEMAP_SOURCE_DEPENDENCIES = {
-    "services-gujarat.html": ("products.html",),
-}
-
 
 # --------------------------------------------------------------- collections
 
@@ -375,7 +341,6 @@ PAGE_LISTS = {
          "order": ("Order", "numeric"), "bindings": "doctor-card",
          "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
     ],
-    "book-appointment.html": [],
     "bng-conference-november-2024.html": [
         {"items_cls": "doctor-archive-list", "collection": "our-doctors",
          "order": ("Order", "numeric"), "bindings": "doctor-card",
@@ -386,45 +351,17 @@ PAGE_LISTS = {
          "order": ("Order", "numeric"), "bindings": "doctor-card",
          "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
     ],
-    "bng-con-2026.html": [
-        {"items_cls": "bng-conf", "collection": "our-doctors",
-         "order": ("Order", "numeric"), "bindings": "doctor-card",
-         "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
-    ],
 }
+
+PAGE_LISTS["bng-con-2026.html"] = [
+    {"items_cls": "doctor-archive-list", "collection": "our-doctors",
+     "order": ("Order", "numeric"), "bindings": "doctor-card",
+     "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
+]
 
 # Bankers Notes reuses the blog archive but is intentionally limited to the
 # lead doctor's authored articles.
 EXTRA_SHELL_PAGES = {
-    # The compact public booking page reuses the existing contact/form shell
-    # but receives a dedicated page composition in tools/build.py. Keeping the
-    # form on the same source and /api/contact path prevents duplicate booking
-    # logic while giving Google Business Profile a clean landing URL.
-    "book-appointment.html": {
-        "source": "contact-us.html",
-        "output": "book-appointment/index.html",
-        "url": "/book-appointment",
-        "title": "Book Appointment | Bankers Vascular Hospital",
-        "desc": "Book an appointment at Bankers Vascular Hospital in Ahmedabad or Vadodara. Select your condition, preferred city and appointment date online.",
-    },
-    # Public Google Business Profile booking links reuse the Contact page
-    # template and the same /api/contact submission path. The main booking
-    # page is indexable; the city aliases remain noindex utility URLs so the
-    # appointment flow does not create duplicate SEO copies of the contact page.
-    "book-appointment-ahmedabad.html": {
-        "source": "contact-us.html",
-        "output": "book-appointment/ahmedabad.html",
-        "url": "/book-appointment/ahmedabad",
-        "title": "Book an Appointment in Ahmedabad | Bankers Vascular Centre",
-        "desc": "Request an appointment with Bankers Vascular Centre in Ahmedabad. Choose your condition and preferred date; our hospital team will confirm the consultation.",
-    },
-    "book-appointment-vadodara.html": {
-        "source": "contact-us.html",
-        "output": "book-appointment/vadodara.html",
-        "url": "/book-appointment/vadodara",
-        "title": "Book an Appointment in Vadodara | Bankers Vascular Centre",
-        "desc": "Request an appointment with Bankers Vascular Centre in Vadodara. Choose your condition and preferred date; our hospital team will confirm the consultation.",
-    },
     "nanofat-for-joint-pain.html": {
         "source": "detail_varicose-veins.html",
         "output": "nanofat-for-joint-pain/index.html",
@@ -432,14 +369,6 @@ EXTRA_SHELL_PAGES = {
         "title": "NanoFat for Joint Pain | Knee Osteoarthritis Treatment",
         "desc": "Learn about NanoFat for joint pain and knee osteoarthritis, including how it works, potential benefits, procedure, risks and current research.",
         "keywords": "NanoFat for joint pain, NanoFat treatment for joint pain, NanoFat knee osteoarthritis, NanoFat knee pain treatment, fat-derived joint therapy, joint pain treatment Ahmedabad, knee osteoarthritis treatment Vadodara, NanoFat vs PRP, joint rejuvenation treatment",
-    },
-    "dr-mohal-banker-award.html": {
-        "source": "detail_blog.html",
-        "output": "blog/dr-mohal-banker-recognized-for-excellence-in-varicose-veins-treatment.html",
-        "url": "/blog/dr-mohal-banker-recognized-for-excellence-in-varicose-veins-treatment",
-        "title": "Dr. Mohal Banker Recognized for Excellence in Varicose Veins Treatment | Bankers Vascular Centre",
-        "desc": "Read about Dr. Mohal Banker’s National Achievers Award recognition and Bankers Vascular Centre’s approach to responsible, minimally invasive varicose veins care.",
-        "keywords": "Dr. Mohal Banker award, National Achievers Award, Mid-Day Mirchi recognition, varicose veins treatment, Bankers Vascular Centre",
     },
     "bankers-notes.html": {
         "source": "blog.html",
@@ -516,7 +445,5 @@ EXCLUDE_PAGES = {
 DEAD_LISTS = ["fancy-columns-wrap-copy", "staff-collection"]
 
 # Pages excluded from sitemap.xml (utility pages).
-NOINDEX_PAGES = {
-    "401.html", "404.html",
-    "book-appointment-ahmedabad.html", "book-appointment-vadodara.html",
-}
+NOINDEX_PAGES = {"401.html", "404.html"}
+
