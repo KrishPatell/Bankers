@@ -1321,39 +1321,22 @@ def customise_bng_con_2026(html):
     html = re.sub(r'<section class="section-2 c">.*?</section>\s*<section id="contact"',
                   editorial + '      <section id="contact"', html, count=1, flags=re.S)
 
+    # Reuse the exact Home page doctor section. This keeps the conference
+    # speaker area aligned with the site's existing nine-doctor component and
+    # lets the normal CMS population pass fill it with the published doctors.
+    home_source = read(os.path.join(SRC, "index.html"))
+    home_team = W.block_by_class(home_source, "team-member-section")
+    if not home_team:
+        raise RuntimeError("Home doctor section is missing from src/index.html")
+    home_doctor_section = home_source[home_team[0]:home_team[1]]
+    # The copied Home section carries Home-only scroll-reveal opacity styles.
+    # BnG uses a different Webflow page interaction map, so those styles would
+    # leave the copied cards hidden instead of letting the section render.
+    home_doctor_section = re.sub(r'\sstyle="opacity:0"', '', home_doctor_section)
     html = re.sub(
         r'<section class="team-member-section">.*?</section>\s*<div class="div-block-32">',
-        '''<section class="conference-status-section conference-speakers-section" aria-labelledby="conference-status-heading">
-        <div class="conference-section-inner">
-          <p class="conference-eyebrow">FEATURED SPEAKERS</p>
-          <h2 id="conference-status-heading">Meet our experienced doctors</h2>
-          <p class="conference-speakers-intro">Meet the Bankers Vascular Centre doctors featured in the BnG Conference 2026 programme.</p>
-          <div class="conference-speaker-grid">
-            <article class="conference-speaker-card">
-              <a class="conference-speaker-image-link" href="/our-doctors/dr-mohal-banker" aria-label="View Dr. Mohal Banker profile"><img src="images/doctor-card-mohal-banker.png" width="305" height="350" loading="lazy" alt="Dr. Mohal Banker"></a>
-              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-mohal-banker">Dr. Mohal Banker</a></h3><p>Interventional Radiologist<br>MBBS, DMRD<br>Director</p><a class="conference-speaker-link" href="/our-doctors/dr-mohal-banker">Know More</a></div>
-            </article>
-            <article class="conference-speaker-card">
-              <a class="conference-speaker-image-link" href="/our-doctors/dr-rozil-gandhi" aria-label="View Dr. Rozil Gandhi profile"><img src="images/doctor-card-rozil-gandhi.png" width="305" height="350" loading="lazy" alt="Dr. Rozil Gandhi"></a>
-              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-rozil-gandhi">Dr. Rozil Gandhi</a></h3><p>Interventional Radiologist<br>MBBS, DMRD<br>Joint Director</p><a class="conference-speaker-link" href="/our-doctors/dr-rozil-gandhi">Know More</a></div>
-            </article>
-            <article class="conference-speaker-card">
-              <a class="conference-speaker-image-link" href="/our-doctors/dr-chandresh-bharada" aria-label="View Dr. Chandresh Bharada profile"><img src="images/doctor-card-chandresh-bharada.png" width="305" height="350" loading="lazy" alt="Dr. Chandresh Bharada"></a>
-              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-chandresh-bharada">Dr. Chandresh Bharada</a></h3><p>Interventional Radiologist</p><a class="conference-speaker-link" href="/our-doctors/dr-chandresh-bharada">Know More</a></div>
-            </article>
-            <article class="conference-speaker-card">
-              <a class="conference-speaker-image-link" href="/our-doctors/dr-dimple" aria-label="View Dr. Dimple Parmar profile"><img src="images/doctor-card-dimple-parmar.png" width="305" height="350" loading="lazy" alt="Dr. Dimple Parmar"></a>
-              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-dimple">Dr. Dimple Parmar</a></h3><p>Operational Head &amp; Head Consultant</p><a class="conference-speaker-link" href="/our-doctors/dr-dimple">Know More</a></div>
-            </article>
-            <article class="conference-speaker-card">
-              <a class="conference-speaker-image-link" href="/our-doctors/dr-pratiksha-patoliya" aria-label="View Dr. Pratiksha Patoliya profile"><img src="images/doctor-card-pratiksha-patoliya.png" width="305" height="350" loading="lazy" alt="Dr. Pratiksha Patoliya"></a>
-              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-pratiksha-patoliya">Dr. Pratiksha Patoliya</a></h3><p>Consultant Doctor</p><a class="conference-speaker-link" href="/our-doctors/dr-pratiksha-patoliya">Know More</a></div>
-            </article>
-          </div>
-          <p class="conference-status-label">Detailed agenda coming soon</p>
-        </div>
-      </section>
-      <div class="div-block-32">''', html, count=1, flags=re.S)
+        home_doctor_section + '\n      <div class="div-block-32">',
+        html, count=1, flags=re.S)
 
     custom_css = '''
 <style id="conference-2026-styles">
@@ -1396,19 +1379,6 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-status-inner { max-width: 760px; }
   .conference-2026-page .conference-status-inner p:not(.conference-eyebrow):not(.conference-status-label) { color: #49616c; font-size: 17px; line-height: 1.65; }
   .conference-2026-page .conference-status-label { display: inline-block; margin: 8px 0 0; padding: 12px 20px; border-radius: 999px; background: #eaf4f5; color: var(--conference-teal); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-  .conference-2026-page .conference-speakers-section { background: #cfe8ea; text-align: center; }
-  .conference-2026-page .conference-speakers-section .conference-section-inner { width: min(1180px, 100%); }
-  .conference-2026-page .conference-speakers-intro { max-width: 700px; margin: 0 auto 34px; color: #49616c; font-size: 17px; line-height: 1.65; }
-  .conference-2026-page .conference-speaker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; text-align: center; }
-  .conference-2026-page .conference-speaker-card { overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 14px 30px rgba(16, 40, 61, .12); }
-  .conference-2026-page .conference-speaker-image-link { display: flex; height: 236px; align-items: flex-end; justify-content: center; overflow: hidden; background: #aeb7c8; }
-  .conference-2026-page .conference-speaker-image-link img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s ease; }
-  .conference-2026-page .conference-speaker-image-link:hover img, .conference-2026-page .conference-speaker-image-link:focus-visible img { transform: scale(1.04); }
-  .conference-2026-page .conference-speaker-card-content { min-height: 172px; padding: 20px 14px 18px; }
-  .conference-2026-page .conference-speaker-card h3 { margin: 0 0 8px; color: #123f73; font-size: 20px; line-height: 1.2; }
-  .conference-2026-page .conference-speaker-card h3 a { color: inherit; text-decoration: none; }
-  .conference-2026-page .conference-speaker-card p { min-height: 48px; margin: 0 0 14px; color: #31506a; font-size: 13px; line-height: 1.45; }
-  .conference-2026-page .conference-speaker-link { display: inline-block; padding: 9px 13px; border-radius: 8px; background: #eaf4f5; color: var(--conference-navy); font-size: 12px; font-weight: 800; text-decoration: none; }
   @media screen and (max-width: 767px) {
     .conference-2026-page .conference-hero-details { font-size: 15px; }
     .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
@@ -1416,7 +1386,6 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
     .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 64px 18px; }
     .conference-2026-page .conference-about-copy, .conference-2026-page .conference-highlights, .conference-2026-page .conference-legacy-grid { grid-template-columns: 1fr; }
-    .conference-2026-page .conference-speaker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .conference-2026-page .conference-highlights { gap: 28px; padding: 28px 22px; border-radius: 18px; }
     .conference-2026-page .conference-highlight-list { grid-template-columns: 1fr; }
   }
