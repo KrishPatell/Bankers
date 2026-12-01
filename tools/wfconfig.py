@@ -353,6 +353,7 @@ PAGE_LISTS = {
     ],
 }
 
+# BnG 2026 intentionally reuses the complete Home doctor section.
 PAGE_LISTS["bng-con-2026.html"] = [
     {"items_cls": "doctor-archive-list", "collection": "our-doctors",
      "order": ("Order", "numeric"), "bindings": "doctor-card",
