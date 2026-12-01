@@ -386,6 +386,11 @@ PAGE_LISTS = {
          "order": ("Order", "numeric"), "bindings": "doctor-card",
          "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
     ],
+    "bng-con-2026.html": [
+        {"items_cls": "bng-conf", "collection": "our-doctors",
+         "order": ("Order", "numeric"), "bindings": "doctor-card",
+         "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
+    ],
 }
 
 # Bankers Notes reuses the blog archive but is intentionally limited to the
@@ -447,6 +452,12 @@ EXTRA_SHELL_PAGES = {
         "url": "/services-gujarat",
         "title": "Banker's Vascular Hospital Services Across Gujarat | Ahmedabad, Vadodara, Rajkot & Surat",
         "desc": "Explore Banker's Vascular Hospital services and consultation options across Gujarat.",
+    },
+    "bng-con-2026.html": {
+        "source": "bng-con-2025.html",
+        "url": "/bng-con-2026",
+        "title": "BnG Con 2026 | Bankers Vascular Centre",
+        "desc": "Learn about BnG Con 2026, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
     },
 }
 
