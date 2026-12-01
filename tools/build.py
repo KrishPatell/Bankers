@@ -85,6 +85,10 @@ STATIC_META = {
         "title": "BnG Con 2025 | Bankers Vascular Centre",
         "desc": "Learn about BnG Con 2025, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
     },
+    "bng-con-2026.html": {
+        "title": "BnG Con 2026 | Bankers Vascular Centre",
+        "desc": "Learn about BnG Con 2026, a Bankers Vascular Centre conference for vascular and interventional radiology professionals.",
+    },
     "bng-conference-november-2024.html": {
         "title": "BnG Conference November 2024 | Bankers Vascular Centre",
         "desc": "Highlights from the November 2024 BnG Conference at Bankers Vascular Centre.",
@@ -1734,6 +1738,70 @@ def add_bankers_notes_nav(html, current=False):
     return re.sub(pattern, r'\1\n                ' + link, html, count=1)
 
 
+def add_bng_con_2026_nav(html, current=False):
+    """Add the 2026 conference to the shared Events dropdown."""
+    if re.search(r'href="/bng-con-2026"[^>]*>BnG Con 2026</a>', html):
+        return html
+    current_attr = ' aria-current="page"' if current else ''
+    current_class = ' w--current' if current else ''
+    link = ('<a href="/bng-con-2026"%s class="nav-dropdown-link w-dropdown-link%s">'
+            'BnG Con 2026</a>') % (current_attr, current_class)
+    pattern = r'(<a href="/bng-con-2025"[^>]*>BnG Con 2025</a>)'
+    return re.sub(pattern, r'\1\n                        ' + link,
+                  html, count=1)
+
+
+def customise_bng_con_2026(html):
+    """Turn the 2025 conference shell into a safe 2026 announcement page."""
+    old_nav = ('<a href="/bng-con-2025" aria-current="page" '
+               'class="nav-dropdown-link w-dropdown-link w--current">'
+               'BnG Con 2025</a>')
+    html = html.replace(old_nav, '__BNG_CON_2025_NAV__', 1)
+    html = html.replace("BnG Con 2025", "BnG Con 2026")
+    html = html.replace("BnGcon 2025", "BnGcon 2026")
+    html = html.replace("BnG conference December 2025", "BnG conference 2026")
+    html = re.sub(r"Complimentary free treatment for obesity .*?<br>",
+                  "Event details, registration information, and participation opportunities for BnG Con 2026 will be announced soon.<br>",
+                  html, count=1)
+    html = re.sub(r"Our conference has viewership.*?watch conference online\.<br>",
+                  "Registration details and the live-stream links for BnG Con 2026 will be published here soon.<br>",
+                  html, count=1, flags=re.S)
+    html = html.replace("28th December Sunday<br>9 am onwards",
+                        "Date and timings to be announced")
+    html = html.replace("Free but compulsory.", "To be announced.")
+    html = html.replace('href="documents/brochure.pdf"',
+                        'href="#" aria-disabled="true"', 1)
+    html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
+                        'href="#" aria-disabled="true"')
+    html = html.replace("Download Brochure", "Brochure Coming Soon")
+    html = html.replace('<div class="div-block-37">',
+                        '<div class="div-block-37" hidden>', 1)
+    html = html.replace(
+        '.big-video iframe,\n.big-video img {',
+        '.conference-video-placeholder {\n'
+        '  display: flex;\n'
+        '  align-items: center;\n'
+        '  justify-content: center;\n'
+        '  box-sizing: border-box;\n'
+        '  padding: 32px;\n'
+        '  background: #e9f3f4;\n'
+        '  color: #365d6c;\n'
+        '  text-align: center;\n'
+        '  font-size: clamp(18px, 3vw, 28px);\n'
+        '}\n'
+        '.big-video iframe,\n.big-video img {', 1)
+    html = re.sub(
+        r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
+        '<div class="big-video conference-video-placeholder" role="status">'
+        'Live stream details for BnG Con 2026 will be available here soon.</div>',
+        html, count=1, flags=re.S)
+    html = html.replace('/bng-con-2025', '/bng-con-2026')
+    html = html.replace('__BNG_CON_2025_NAV__',
+                        '<a href="/bng-con-2025" class="nav-dropdown-link w-dropdown-link">'
+                        'BnG Con 2025</a>', 1)
+    return html
+
+
 LOVE_U_ZINDAGI_GUJARAT = [
     ("Patan Ni Vav — Reversal of Taj Mahal", "https://loveuzindagiorg.wordpress.com/2015/11/20/%e0%aa%aa%e0%aa%be%e0%aa%9f%e0%aa%a3-%e0%aa%a8%e0%ab%80-%e0%aa%b5%e0%aa%be%e0%aa%b5-reversal-of-tajmahal/", "https://mohalbankerdotcom.files.wordpress.com/2015/11/img_20241.jpg"),
     ("Kutchh Rann Utsav — Mhaaro Kutchhdo", "https://loveuzindagiorg.wordpress.com/2016/02/21/kutchh-rann-utsav-%e0%aa%ae%e0%ab%8d%e0%aa%b9%e0%aa%be%e0%aa%b0%e0%ab%8b-%e0%aa%95%e0%aa%9a%e0%ab%8d%e0%aa%9b%e0%aa%a1%e0%ab%8b-%e0%aa%ac%e0%aa%be%e0%aa%b0%e0%ab%87-%e0%aa%ae%e0%aa%be%e0%aa%b8/", "https://mohalbankerdotcom.files.wordpress.com/2016/02/img_4413.jpg"),
@@ -1991,9 +2059,12 @@ def build_shells(pages, cms, binder, assets):
             html = wire_forms(html, page)
         if page == "bankers-notes.html":
             html = customise_bankers_notes(html, cms)
+        if page == "bng-con-2026.html":
+            html = customise_bng_con_2026(html)
         if page == "dr-mohal-banker-award.html":
             html = customise_award_article(html, cms, binder, assets)
         html = add_bankers_notes_nav(html, current=(page == "bankers-notes.html"))
+        html = add_bng_con_2026_nav(html, current=(page == "bng-con-2026.html"))
         out_rel = extra.get("output", CFG.DIRECTORY_PAGES.get(page, page))
         url = page_url(page)
         # Shell aliases reuse the source page's CMS bindings as well as its
