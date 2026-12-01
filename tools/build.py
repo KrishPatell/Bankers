@@ -17,13 +17,12 @@ import shutil
 import sys
 import unicodedata
 import urllib.parse
-from functools import lru_cache
+from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import cmsdata
 import nanofat
-import opd_locations
 import schema as ENTITY_SCHEMA
 import wfconfig as CFG
 import wfhtml as W
@@ -38,41 +37,9 @@ DIST = os.path.join(ROOT, "dist")
 # successful. With the export under src/ that misconfiguration 404s instead.
 SRC = os.path.join(ROOT, "src")
 
-STATIC_DIRS = ["css", "js", "images", "fonts", "documents", "data"]
+STATIC_DIRS = ["css", "js", "images", "fonts", "documents"]
 
 STATIC_META = {
-    "index.html": {
-        "title": "Bankers Vascular Centre | Minimally Invasive Treatment in Gujarat",
-        "desc": "Explore treatment information for varicose veins, knee pain, enlarged prostate, piles, fibroadenoma and other vascular or musculoskeletal conditions at Bankers Vascular Centre.",
-    },
-    "about-banker-vascular-center.html": {
-        "title": "About Bankers Vascular Centre | Ahmedabad, Vadodara & Gujarat",
-        "desc": "Learn about Bankers Vascular Centre in Ahmedabad and Vadodara, our interventional radiology services, minimally invasive treatments and Gujarat OPD network.",
-    },
-    "contact-us.html": {
-        "title": "Contact Bankers Vascular Centre | Appointments & Locations",
-        "desc": "Contact Bankers Vascular Centre for appointment information, clinic locations and guidance about available vascular and minimally invasive treatment services.",
-    },
-    "departments.html": {
-        "title": "Treatments & Conditions | Bankers Vascular Centre",
-        "desc": "Browse treatment information for vascular, joint and other conditions managed at Bankers Vascular Centre, including varicose veins, knee pain and enlarged prostate.",
-    },
-    "training.html": {
-        "title": "GAE & Varicose Veins Training for Doctors | Bankers Vascular",
-        "desc": "Hands-on GAE and Varicose Veins training for doctors in India. Learn with Dr. Mohal Banker and Dr. Rozil Gandhi. Explore course fees and clinical training.",
-        "og_title": "Hands-On GAE & Varicose Veins Training for Doctors in India",
-        "og_desc": "Explore professional Genicular Artery Embolization and Varicose Veins Treatment Training at Bankers Vascular Centre. View course fees, training features and enquiry options.",
-        "image": "/images/training-doctors-knee-education-final.jpeg",
-        "keywords": ("Genicular Artery Embolization Training in India, GAE Training for Doctors, "
-                     "Genicular Artery Embolization Course, Varicose Veins Treatment Training in India, "
-                     "Varicose Veins Training for Doctors, Interventional Radiology Training in India, "
-                     "Hands-On Interventional Radiology Training, Hands-On Vascular Training for Doctors, "
-                     "Medical Training in Ahmedabad, Interventional Radiology Training in Gujarat"),
-    },
-    "interview-of-patients-after-g-a-e-procedure.html": {
-        "title": "Patient Experiences After GAE | Bankers Vascular Centre",
-        "desc": "Watch patient interviews about their experiences after genicular artery embolization (GAE) and learn what the treatment journey may involve.",
-    },
     "products.html": {
         "title": "Treatments and Consultation Locations | Bankers Vascular",
         "desc": "Explore treatment information and consultation locations from Bankers Vascular in Gujarat.",
@@ -80,6 +47,10 @@ STATIC_META = {
     "bankers-notes.html": {
         "title": "Bankers Notes | Dr. Mohal Banker | Bankers Vascular Centre",
         "desc": "Expert notes, practical guidance, and treatment insights personally shared by Dr. Mohal Banker.",
+    },
+    "youtube.html": {
+        "title": "YouTube Videos | Bankers Vascular Centre",
+        "desc": "Watch the latest vascular health, knee pain, varicose vein, and minimally invasive treatment videos from Bankers Vascular Centre.",
     },
     "bng-con-2025.html": {
         "title": "BnG Con 2025 | Bankers Vascular Centre",
@@ -98,14 +69,6 @@ STATIC_META = {
 MOHAL_DOCTOR_SLUG = "dr-mohal-banker"
 MOHAL_PROFILE_URL = "/our-doctors/" + MOHAL_DOCTOR_SLUG
 MOHAL_BLOG_AUTHOR_SLUG = "dr-mohal"
-AWARD_ARTICLE_SLUG = "dr-mohal-banker-recognized-for-excellence-in-varicose-veins-treatment"
-AWARD_ARTICLE_URL = "/blog/" + AWARD_ARTICLE_SLUG
-AWARD_ARTICLE_CONTENT = os.path.join(SRC, "content", "dr-mohal-banker-award.html")
-AWARD_ARTICLE_TITLE = "Dr. Mohal Banker Recognized for Excellence in Varicose Veins Treatment"
-AWARD_ARTICLE_EXCERPT = (
-    "National Achievers Award recognition associated with Mid-Day and Mirchi, "
-    "and a look at responsible, minimally invasive varicose veins care."
-)
 
 # These overrides correct known metadata defects using only the corresponding
 # page's visible subject matter or profile identity.  They intentionally do
@@ -115,8 +78,6 @@ DETAIL_META_OVERRIDES = {
         "Understand why plantar fasciitis symptoms can persist despite conventional care and when to seek a clinical assessment.",
     ("blog", "the-rise-of-minimally-invasive-treatments-why-patients-prefer-them-over-surgery-for-varicose-veins"):
         "An overview of why some patients consider minimally invasive approaches for varicose veins and the questions to discuss with a clinician.",
-    ("our-doctors", "dr-rozil-gandhi"):
-        "Learn about Dr. Rozil Gandhi, an interventional radiologist and Joint Director at Bankers Vascular Centre.",
     ("our-doctors", "dr-dimple"):
         "Learn about Dr. Dimple Parmar, a physiotherapist at Bankers Vascular Centre.",
     ("our-doctors", "dr-janvi"):
@@ -137,15 +98,6 @@ DETAIL_META_OVERRIDES = {
         "Learn how excess body weight can increase venous pressure, affect vein valves and contribute to varicose vein symptoms and related leg discomfort.",
     ("blog", "piles"):
         "Understand piles (hemorrhoids), including common causes, symptoms, self-care measures and when to seek clinical advice for persistent symptoms.",
-}
-
-DETAIL_TITLE_OVERRIDES = {
-    ("blog-author", "dr-disha-soni"):
-        "Articles by Dr. Disha Soni | Bankers Vascular Centre",
-    ("treatment", "genicular-artery-embolization"):
-        "Genicular Artery Embolization | Bankers Vascular Centre",
-    ("departments", "bariatric-artery-embolization-for-obesity"):
-        "Bariatric Artery Embolization for Obesity | Bankers Vascular Centre",
 }
 
 # Verified consultation/branch locations used only on their matching city pages.
@@ -176,16 +128,11 @@ CITY_LOCATION_DATA = {
     },
     "surat": {
         "eyebrow": "Surat consultation location",
-        # Offline last-verified fallback.  The build-time OPD sync replaces
-        # these fields from the shared sheet whenever a Surat row is present.
-        "heading": "Visit us at Metro Hospital",
-        "name": "Metro Hospital",
-        "address": "Vasupujya Empire 11, 304, TGB Cir, TGB, Adajan Gam, Adajan, Surat, Gujarat 395009",
+        "heading": "Visit us at Gastron Hospital",
+        "name": "Gastron Hospital - By Dr Vimal Dhaduk",
+        "address": "202, Ayush Doctor House Station to Lal Darwaja Station Road, Lal Darwaja, Surat, Gujarat 395003",
         "city": "Surat",
-        "postal_code": "395009",
-        "map_url": "https://www.google.com/maps/place/Metro+Hospital+-+Surat/@21.1944411,72.7840487,17z/data=!3m1!4b1!4m6!3m5!1s0x3be04d00597a9a6b:0x520d8eb1445acdd2!8m2!3d21.1944361!4d72.786629!16s%2Fg%2F11lm_q7k4c?entry=ttu&g_ep=EgoyMDI2MTExMC4wIKXMDSoASAFQAw%3D%3D",
-        "source_location_id": "surat-metro",
-        "_opd_synced": True,
+        "postal_code": "395003",
     },
     "vadodara": {
         "eyebrow": "Vadodara branch",
@@ -207,51 +154,6 @@ CITY_LOCATION_DATA = {
 
 CITY_LOCATION_PHONES = ("9909908428", "9909903449")
 
-# Ahmedabad already has the main About Hospital map above the related links.
-# Keep the lower SEO location map on the other city pages, including Surat.
-SEO_LOCATION_MAP_REMOVAL_URLS = frozenset((
-    "/varicose-veins/ahmedabad",
-    "/non-surgical-knee-pain/ahmedabad",
-))
-
-# These two city landing pages already contain the shared contact/map block in
-# their Webflow templates. Keep their branch details route-specific instead of
-# adding the generic SEO location module a second time.
-VADODARA_CITY_PAGE_URLS = frozenset((
-    "/varicose-veins/vadodara",
-    "/non-surgical-knee-pain/vadodara",
-))
-VADODARA_BRANCH_ADDRESS = (
-    "201, 2nd Floor, Ignite Complex, Above Meera Clinic and Eye Hospital, "
-    "Opp. Agrawal Cars, Laxmi Colony, Anand Nagar, Akota, Vadodara, "
-    "Gujarat 390007"
-)
-VADODARA_PLACE_ID = "ChIJM9CqmL7JXzkRe+r5XxlJjmo"
-VADODARA_PLACE_URL = (
-    "https://www.google.com/maps/place/?q=place_id:%s" % VADODARA_PLACE_ID
-)
-VADODARA_MAP_QUERY = urllib.parse.quote(
-    "Bankers Vascular Hospital, 201 Ignite, Dinesh Mill Road, Akota, Vadodara",
-    safe=""
-)
-VADODARA_DIRECTIONS_QUERY = urllib.parse.quote(
-    "Bankers Vascular Hospital",
-    safe=""
-)
-VADODARA_MAP_SRC = (
-    # Google’s no-key iframe reliably centers and renders the marker from the
-    # address/coordinates query. The official Place ID remains on the visible
-    # Open in Maps link above, where Google can show the listing popup/details.
-    "https://maps.google.com/maps?output=embed&amp;q=%s"
-    "&amp;ll=22.3022714%%2C73.174469&amp;z=17&amp;iwloc=B"
-    % VADODARA_MAP_QUERY
-)
-VADODARA_DIRECTIONS_URL = (
-    "https://www.google.com/maps/dir/?api=1&amp;destination=%s"
-    "&amp;destination_place_id=%s"
-    % (VADODARA_DIRECTIONS_QUERY, VADODARA_PLACE_ID)
-)
-
 
 # Shell pages copied through the shell-rewrite pass.
 def shell_pages():
@@ -267,30 +169,6 @@ warnings = []
 
 def warn(msg):
     warnings.append(msg)
-
-
-def sync_opd_locations():
-    """Apply shared OPD venue details before any page is rendered.
-
-    Ahmedabad and Vadodara are deliberately not in the synchronization rules.
-    The other four routes retain their existing verified fallback unless the
-    master source identifies a material venue change.  This keeps a missing
-    monthly OPD row from erasing a location page.
-    """
-    global CITY_LOCATION_DATA
-    CITY_LOCATION_DATA, report = opd_locations.sync_location_data(
-        os.path.join(SRC, "products.html"), CITY_LOCATION_DATA)
-    if report.get("source_error"):
-        warn("OPD location sync used fallback: %s" % report["source_error"])
-    for issue in report.get("issues", ()):
-        warn("OPD location sync: %s" % issue)
-    print("OPD location source: %s" % report["source"])
-    for city, name, address in report.get("updates", ()):
-        print("  synced %-10s %s — %s" % (city, name, address))
-    for city, reason in report.get("preserved", ()):
-        if city in ("rajkot", "bhavnagar", "rajasthan"):
-            print("  preserved %-10s (%s)" % (city, reason))
-    return report
 
 
 # --------------------------------------------------------------- URL rewriting
@@ -391,8 +269,7 @@ def _esc_attr(s):
 
 
 def set_head_meta(html, title=None, desc=None, image=None, canonical=None,
-                  noindex=False, keywords=None, og_title=None, og_desc=None,
-                  robots=None):
+                  noindex=False, keywords=None):
     # Social crawlers need an absolute image URL.  Page content itself keeps
     # root-relative assets, but Open Graph/Twitter metadata must not.
     if image and image.startswith("/"):
@@ -417,13 +294,12 @@ def set_head_meta(html, title=None, desc=None, image=None, canonical=None,
 
     meta('name="description"', desc)
     meta('name="keywords"', keywords)
-    meta('property="og:title"', og_title if og_title is not None else title)
-    meta('property="og:description"', og_desc if og_desc is not None else desc)
+    meta('property="og:title"', title)
+    meta('property="og:description"', desc)
     meta('property="og:image"', image)
-    meta('name="twitter:title"', og_title if og_title is not None else title)
-    meta('name="twitter:description"', og_desc if og_desc is not None else desc)
+    meta('name="twitter:title"', title)
+    meta('name="twitter:description"', desc)
     meta('name="twitter:image"', image)
-    meta('name="robots"', robots)
     if canonical is not None:
         meta('property="og:url"', canonical)
         meta('name="twitter:card"', "summary_large_image")
@@ -718,14 +594,9 @@ def blog_topics(item):
     content = " ".join(str(item.get(field) or "") for field in (
         "Name", "Short Details", "Main Details",
     ))
-    return list(_blog_topics_for_content(content))
-
-
-@lru_cache(maxsize=None)
-def _blog_topics_for_content(content):
     content = htmllib.unescape(re.sub(r"<[^>]+>", " ", content)).lower()
-    return tuple(topic for topic, patterns in BLOG_TOPIC_PATTERNS.items()
-                 if any(re.search(pattern, content) for pattern in patterns))
+    return [topic for topic, patterns in BLOG_TOPIC_PATTERNS.items()
+            if any(re.search(pattern, content) for pattern in patterns)]
 
 def find_list(html, spec):
     """Locate (dyn_list_block, items_block) for a list spec."""
@@ -865,40 +736,8 @@ def apply_nav(html, cms, binder):
         return html
     for spec in CFG.NAV_LISTS:
         items = order_items(cms, spec)
-        if spec.get("collection") == "departments":
-            nav_names = {"vascular-malformation": "Vascular Malformation",
-                         "tendoachilitis": "Achilles Tendinopathy"}
-            renamed = []
-            for item in items:
-                if item.slug in nav_names:
-                    item = cmsdata.Item(item)
-                    item["Name"] = nav_names[item.slug]
-                renamed.append(item)
-            items = renamed
         html = populate(html, spec, items, binder)
-    html = add_standalone_department_nav_link(html)
     return html
-
-
-def add_standalone_department_nav_link(html):
-    """Keep the standalone NanoFat page discoverable in the Diseases dropdown."""
-    list_block = W.block_by_class(html, "department-nav-list")
-    if not list_block:
-        return html
-    section = html[list_block[0]:list_block[1]]
-    if "/nanofat-for-joint-pain" in section:
-        return html
-    close = section.rfind("</div>")
-    if close < 0:
-        return html
-    link = (
-        '\n<div role="listitem" class="department-nav-item w-dyn-item">'
-        '<a href="/nanofat-for-joint-pain" '
-        'class="nav-dropdown-link w-dropdown-link">NanoFat for Joint Pain</a>'
-        '</div>'
-    )
-    insert_at = list_block[0] + close
-    return html[:insert_at] + link + html[insert_at:]
 
 
 # ------------------------------------------------------------------ pagination
@@ -1019,42 +858,6 @@ def normalize_form_fields(seg):
     return "".join(out)
 
 
-def add_missing_enquiry_labels(seg):
-    """Name only fields lacking an associated or wrapping label."""
-    labels = list(re.finditer(r'<label\b[^>]*>.*?</label\s*>', seg, re.I | re.S))
-    explicit = {W.get_attr(m.group(0).split(">", 1)[0] + ">", "for") for m in labels}
-    names = {"Name": "Full name", "Phone-Number": "Phone number", "Email": "Email address",
-             "Message": "Message", "Date": "Date"}
-    hidden_style = ("position:absolute;width:1px;height:1px;padding:0;margin:-1px;"
-                    "overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0")
-    out, pos = [], 0
-    for m in re.finditer(r"<(input|textarea|select)\s[^>]*>", seg, re.I):
-        tag = m.group(0)
-        kind = (W.get_attr(tag, "type") or "").lower()
-        name = W.get_attr(tag, "name") or ""
-        field_id = W.get_attr(tag, "id") or ""
-        has_label = (field_id in explicit if field_id else False) or any(
-            label.start() <= m.start() < label.end() for label in labels)
-        if (kind in ("hidden", "submit", "button", "reset") or name == "_gotcha"
-                or has_label or W.get_attr(tag, "aria-label")
-                or W.get_attr(tag, "aria-labelledby")):
-            continue
-        label = (names.get(name) or W.get_attr(tag, "data-name")
-                 or W.get_attr(tag, "placeholder") or name.replace("-", " ")).strip()
-        if not label:
-            continue
-        out.append(seg[pos:m.start()])
-        if field_id:
-            out.append('<label for="%s" style="%s">%s</label>' %
-                       (_esc_attr(field_id), hidden_style, htmllib.escape(label)))
-            out.append(tag)
-        else:
-            out.append(W.set_attr(tag, "aria-label", _esc_attr(label)))
-        pos = m.end()
-    out.append(seg[pos:])
-    return "".join(out)
-
-
 def ensure_submit(seg, page_label):
     """Give the contact form a real submit control.
 
@@ -1096,9 +899,6 @@ def wire_forms(html, page_label):
     # labels instead of Webflow's export names such as "Email Form 2".
     page_display = {
         "contact-us.html": "Contact page",
-        "book-appointment.html": "Public appointment booking page",
-        "book-appointment-ahmedabad.html": "Ahmedabad appointment booking page",
-        "book-appointment-vadodara.html": "Vadodara appointment booking page",
     }.get(page_label, page_label.removesuffix(".html").replace("-", " ").title() + " page")
     out, pos = [], 0
     for m in re.finditer(r"<form\s[^>]*>", html):
@@ -1111,9 +911,7 @@ def wire_forms(html, page_label):
         fstart, fend = W.find_block(html, m.start())
         seg = html[fstart:fend]
         name = W.get_attr(tag, "data-name") or W.get_attr(tag, "name") or "Form"
-        if "data-appointment-form" in tag:
-            name = "Appointment booking form"
-        elif page_label == "contact-us.html":
+        if page_label == "contact-us.html":
             name = "Contact"
 
         new_tag = W.set_attr(tag, "method", "post")
@@ -1126,7 +924,6 @@ def wire_forms(html, page_label):
 
         seg = new_tag + HONEYPOT + seg[m.end() - fstart:]
         seg = normalize_form_fields(seg)
-        seg = add_missing_enquiry_labels(seg)
         seg, _converted = ensure_submit(seg, page_label)
 
         out.append(html[pos:fstart])
@@ -1187,74 +984,6 @@ def normalize_verified_branch_nap(html):
                 'Above Meera Clinic and Eye Hospital,<br>Opp. Agrawal Cars,<br>'
                 'Laxmi Colony, Anand Nagar, Akota,<br>Vadodara, Gujarat 390007')
     return re.sub(legacy, verified, html)
-
-
-def apply_vadodara_landing_contact(html, url):
-    """Use the verified Vadodara branch in the two Vadodara landing contacts.
-
-    The exported templates are intentionally shared by every city page. These
-    replacements are limited to the two requested URLs so Ahmedabad and other
-    consultation pages retain their existing contact surfaces.
-    """
-    if url not in VADODARA_CITY_PAGE_URLS:
-        return html
-
-    # A generic city-location module is not needed here because these templates
-    # already contain the complete Webflow contact section. Remove it if an
-    # older template or build pass supplied the duplicate "Visit ..." block.
-    html = re.sub(
-        r'\s*<section\b[^>]*class="seo-location-section"[^>]*>.*?</section>',
-        "", html, flags=re.S | re.I)
-
-    # Keep the original map wrapper and dimensions, changing only the query so
-    # Google resolves the official Vadodara place listing and its marker.
-    html = re.sub(
-        r'(<iframe\b[^>]*class="gmap_iframe"[^>]*\bsrc=")[^"]+("[^>]*>)',
-        r'\1%s\2' % VADODARA_MAP_SRC,
-        html, count=1, flags=re.S | re.I)
-    html = re.sub(
-        r'<a\s+href="https://embed-googlemap\.com">embed-googlemap\.com</a>',
-        '<a href="%s" target="_blank" rel="noopener">Open in Maps ↗</a>'
-        % VADODARA_PLACE_URL,
-        html, count=1, flags=re.S | re.I)
-
-    address_html = (
-        "201, 2nd Floor, Ignite Complex,<br>"
-        "Above Meera Clinic and Eye Hospital,<br>"
-        "Opp. Agrawal Cars,<br>"
-        "Laxmi Colony, Anand Nagar, Akota,<br>"
-        "Vadodara, Gujarat 390007"
-    )
-
-    if url == "/varicose-veins/vadodara":
-        # Remove the Ahmedabad card from this template, then make the one
-        # remaining address card the verified Vadodara branch card.
-        html = re.sub(
-            r'\s*<a\b[^>]*class="link-block-18 w-inline-block"[^>]*>.*?</a>',
-            "", html, count=1, flags=re.S | re.I)
-        html = html.replace(
-            'href="https://share.google/RQ88L9YDJO6e20B2r"',
-            'href="%s"' % VADODARA_PLACE_URL,
-            1)
-        html = html.replace(
-            "Hospital Address Vadodara", "Hospital Address", 1)
-        html = re.sub(
-            r'(<h5\b[^>]*class="wbs-step-simple-title"[^>]*>\s*'
-            r'Hospital Address\s*</h5>\s*<p\b[^>]*class="paragraph-4"[^>]*>).*?(</p>)',
-            lambda match: match.group(1) + address_html + match.group(2),
-            html, count=1, flags=re.S | re.I)
-        return html
-
-    # The knee template has one address card, so replace only its address
-    # paragraph and retain the existing timings, email and phone blocks.
-    html = re.sub(
-        r'(<h5\b[^>]*class="wbs-step-simple-title"[^>]*>\s*'
-        r'Hospital Address\s*</h5>\s*<p\b[^>]*class="paragraph-4"[^>]*>).*?(</p>)',
-        lambda match: match.group(1) + address_html + "<br>"
-        '<a href="%s" target="_blank" rel="noopener">Get Directions</a>'
-        % VADODARA_DIRECTIONS_URL + match.group(2),
-        html, count=1, flags=re.S | re.I)
-    return html
 
 
 def confirmed_location_hours(url):
@@ -1341,31 +1070,10 @@ def add_seo_internal_links(html, url):
     heading = "Related treatment information"
     if url == "/departments/varicose-veins":
         heading = "Varicose veins treatment locations"
-        links = city_links["varicose"] + [("VenaSeal Glue Treatment", "/treatment/venaseal-glue-embolization"), ("Radiofrequency Ablation", "/treatment/radiofrequency-ablation"), ("Foam Sclerotherapy", "/treatment/foam-sclerotherap"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL)]
+        links = city_links["varicose"] + [("VenaSeal Glue Treatment", "/treatment/venaseal-glue-embolization"), ("Radiofrequency Ablation", "/treatment/radiofrequency-ablation"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL)]
     elif url == "/departments/knee-pain" or url == "/treatment/genicular-artery-embolization":
         heading = "Non-surgical knee pain treatment locations"
         links = city_links["knee"] + [("Genicular Artery Embolization", "/treatment/genicular-artery-embolization"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL)]
-    elif url == "/departments/prostate":
-        heading = "Related prostate treatment information"
-        links = [("Prostate Artery Embolization", "/treatment/prostate-artery-embolization"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url == "/departments/piles":
-        heading = "Related piles treatment information"
-        links = [("Hemorrhoids treatment", "/treatment/hemorrhoids"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url in ("/departments/frozen-shoulder", "/departments/heel-pain", "/departments/tennis-elbow", "/departments/sirva", "/departments/tendoachilitis"):
-        heading = "Related musculoskeletal treatment information"
-        links = [("MSK Embolization", "/treatment/msk-embolization"), ("Platelet-Rich Plasma", "/treatment/platelet-rich-plasma"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url == "/departments/platelet-rich-plasma":
-        heading = "Related PRP treatment information"
-        links = [("Platelet-Rich Plasma treatment", "/treatment/platelet-rich-plasma"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url == "/departments/vascular-malformation":
-        heading = "Related vascular malformation treatment information"
-        links = [("Absolute Ethanol Embolization", "/treatment/absolute-ethanol-embolization-for-vascular-malformations"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url == "/departments/breast-fibroadenoma":
-        heading = "Related breast fibroadenoma information"
-        links = [("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
-    elif url == "/departments/lymphedema":
-        heading = "Related lymphedema information"
-        links = [("Dr. Mohal Banker", MOHAL_PROFILE_URL), ("Contact Bankers Vascular Centre", "/contact-us")]
     elif url.startswith("/varicose-veins/"):
         links = [("Varicose veins treatment", "/departments/varicose-veins"), ("VenaSeal Glue Treatment", "/treatment/venaseal-glue-embolization"), ("Radiofrequency Ablation", "/treatment/radiofrequency-ablation"), ("Dr. Mohal Banker", MOHAL_PROFILE_URL)]
     elif url.startswith("/non-surgical-knee-pain/"):
@@ -1387,48 +1095,28 @@ def add_seo_internal_links(html, url):
     items = "".join('<li><a href="%s">%s</a></li>' % (href, htmllib.escape(label)) for label, href in links)
     location = ""
     city = url.rsplit("/", 1)[-1]
-    location_data = (
-        CITY_LOCATION_DATA.get(city)
-        if (url.startswith(("/varicose-veins/", "/non-surgical-knee-pain/"))
-            and url not in VADODARA_CITY_PAGE_URLS
-            and url != "/varicose-veins/ahmedabad")
-        else None
-    )
+    location_data = CITY_LOCATION_DATA.get(city) if url.startswith(("/varicose-veins/", "/non-surgical-knee-pain/")) else None
     if location_data:
         query = urllib.parse.quote_plus("%s, %s" % (location_data["name"], location_data["address"]))
-        location_section_class = (
-            "seo-location-section seo-location-section--without-map"
-            if url in SEO_LOCATION_MAP_REMOVAL_URLS else "seo-location-section"
-        )
-        directions_url = location_data.get("map_url") or (
-            "https://www.google.com/maps/search/?api=1&query=%s" % query)
         location = (
-            '<section class="%s" aria-label="%s">'
+            '<section class="seo-location-section" aria-label="%s">'
             '<div class="seo-location-copy"><p class="seo-location-eyebrow">%s</p>'
             '<h2>%s</h2><p>Visit <strong>%s</strong> at %s.</p>'
-            '<a class="seo-location-button" href="%s" '
+            '<a class="seo-location-button" href="https://www.google.com/maps/search/?api=1&amp;query=%s" '
             'target="_blank" rel="noopener">Get directions <span aria-hidden="true">↗</span></a>'
             '<p>Call <a href="tel:+91%s">%s</a> or '
             '<a href="tel:+91%s">%s</a> to request an appointment.</p></div>'
+            '<div class="seo-location-map"><iframe loading="lazy" title="%s" '
+            'src="https://www.google.com/maps?q=%s&amp;output=embed" '
+            'referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>'
             '</section>' % tuple(htmllib.escape(value) for value in (
-                location_section_class, location_data["eyebrow"], location_data["eyebrow"],
-                location_data["heading"],
-                location_data["name"], location_data["address"], directions_url,
+                location_data["eyebrow"], location_data["eyebrow"], location_data["heading"],
+                location_data["name"], location_data["address"], query,
                 CITY_LOCATION_PHONES[0], CITY_LOCATION_PHONES[0],
                 CITY_LOCATION_PHONES[1], CITY_LOCATION_PHONES[1],
+                location_data["name"], query,
             ))
         )
-        if url not in SEO_LOCATION_MAP_REMOVAL_URLS:
-            embed_url = location_data.get("map_embed_url") or (
-                "https://www.google.com/maps?q=%s&output=embed" % query)
-            location_map = (
-                '<div class="seo-location-map"><iframe loading="lazy" title="%s" '
-                'src="%s" referrerpolicy="no-referrer-when-downgrade" '
-                'allowfullscreen></iframe></div>'
-                % (htmllib.escape(location_data["name"], quote=True),
-                   htmllib.escape(embed_url, quote=True))
-            )
-            location = location.replace("</section>", location_map + "</section>", 1)
         hours = confirmed_location_hours(url)
         if hours:
             hours_markup = (
@@ -1445,47 +1133,8 @@ def add_seo_internal_links(html, url):
 
 # ------------------------------------------------------------------- shell pass
 
-def remove_email_chat_frame(html):
-    """Remove the duplicate hidden Email Form 2 from every generated page."""
-    while True:
-        block = W.block_by_class(html, "ms-chat-email")
-        if not block:
-            return html
-        html = html[:block[0]] + html[block[1]:]
-
-
-def fix_contact_accessibility(html):
-    """Remove directional marks in dial links and identify YouTube icons."""
-    def anchor(match):
-        tag = match.group(0)
-        href = W.get_attr(tag, "href") or ""
-        if href.lower().startswith("tel:"):
-            cleaned = re.sub(r"[\u200e\u200f\u202a-\u202e\u2066-\u2069]", "", href)
-            cleaned = re.sub(r"%E2%80%(?:8E|8F|AA|AB|AC|AD|AE)|%E2%81%(?:A6|A7|A8|A9)",
-                             "", cleaned, flags=re.I)
-            if cleaned != href:
-                tag = W.set_attr(tag, "href", cleaned)
-        return tag
-
-    def icon(match):
-        tag = match.group(0)
-        src = W.get_attr(tag, "src") or ""
-        if src.split("?", 1)[0].endswith("/mdi_youtube.svg") and (W.get_attr(tag, "alt") or "").lower() == "twitter":
-            alt = "" if "footer-social-hover-icon" in (W.get_attr(tag, "class") or "") else "YouTube"
-            return W.set_attr(tag, "alt", alt)
-        return tag
-
-    html = re.sub(r"<a\b[^>]*>", anchor, html, flags=re.I)
-    return re.sub(r"<img\b[^>]*>", icon, html, flags=re.I)
-
-
 def prepare_shell(html, cms, binder, page_label):
     """Transforms every page gets, CMS shells and detail templates alike."""
-    # Keep the shared desktop and mobile header branding on the current teal
-    # Bankers logo. The footer deliberately continues using the white logo for
-    # contrast against its dark background.
-    html = html.replace('src="images/Link.svg"',
-                        'src="/images/bankers-logo-new.png"')
     # The exported blog template carries one generic FAQPage JSON-LD block on
     # every article, irrespective of visible FAQ content. Remove it; FAQ schema
     # should only be emitted for pages with matching visible questions/answers.
@@ -1496,17 +1145,11 @@ def prepare_shell(html, cms, binder, page_label):
                   flags=re.I)
     html = remove_template_junk(html)
     html = remove_dead_lists(html)
-    html = remove_email_chat_frame(html)
     html = rewrite_links(html)
     html = fix_dead_links(html)
-    html = fix_contact_accessibility(html)
     html = normalize_verified_branch_nap(html)
     html = fix_obvious_typos(html)
     html = ensure_direct_ga4(html)
-    # One shared enquiry helper, loaded before wire_forms appends forms.js.
-    if "/js/enquiry-tracking.js" not in html:
-        html = html.replace("</head>",
-                            '  <script src="/js/enquiry-tracking.js" defer></script>\n</head>', 1)
     if page_label in ("products.html", "services-gujarat.html"):
         # The exported map cards reproduce Google Business Profile chrome and
         # include unverified ratings, review counts, status, hours, and travel
@@ -1524,193 +1167,6 @@ def prepare_shell(html, cms, binder, page_label):
     html = apply_nav(html, cms, binder)
     html = wire_forms(html, page_label)
     return html
-
-
-def customise_booking_page(html):
-    """Compose the compact public appointment page from the shared shell.
-
-    The contact page remains the source of truth for the Webflow header,
-    footer, form classes and submission markup. This page only keeps those
-    shared pieces and adds the focused booking hero/card required by Google
-    Business Profile visitors.
-    """
-    header_block = W.block_by_class(html, "navbar-two")
-    footer_block = W.block_by_class(html, "footer-two")
-    form_block = W.block_by_class(html, "appointment-form-block")
-    if not header_block or not footer_block or not form_block:
-        warn("booking page could not isolate shared header, footer, or form")
-        return html
-
-    header = html[header_block[0]:header_block[1]]
-    footer = html[footer_block[0]:footer_block[1]]
-    form = html[form_block[0]:form_block[1]]
-
-    # Keep the familiar form card styling while making the dedicated page
-    # shorter and clearer than the full Contact Us page.
-    form = re.sub(
-        r'<p class="appointment-form-kicker">.*?</p>',
-        '', form, count=1, flags=re.S)
-    form = re.sub(
-        r'<h2 class="appointment-form-heading">.*?</h2>',
-        '<h2 class="booking-form-card-title">Appointment details</h2>',
-        form, count=1, flags=re.S)
-    form = re.sub(
-        r'<p class="appointment-form-intro">.*?</p>',
-        '<p class="booking-form-card-intro">Share a few details and our hospital team will contact you to confirm the appointment.</p>',
-        form, count=1, flags=re.S)
-
-    # The dedicated GBP form only exposes the two primary branches plus a
-    # safe fallback. The full contact form continues to use the configurable
-    # city list for broader OPD enquiries.
-    form = re.sub(
-        r'(<form\b[^>]*data-appointment-form="true")',
-        r'\1 data-appointment-scope="primary" '
-        r'data-appointment-city-scope="Ahmedabad|Vadodara|Other City"',
-        form, count=1)
-    form = re.sub(
-        r'(<select\b[^>]*data-appointment-city[^>]*>).*?</select>',
-        r'\1<option value="" selected disabled>Select your city</option>'
-        '<option value="Ahmedabad">Ahmedabad</option>'
-        '<option value="Vadodara">Vadodara</option>'
-        '<option value="Other City">Other City</option></select>',
-        form, count=1, flags=re.S)
-
-    # Add an accessible city-name field for the Other City branch. It remains
-    # hidden until the visitor selects that option, and the client/server both
-    # validate it before sending the request.
-    if "data-appointment-other-city" not in form:
-        city_field = re.search(
-            r'<label class="appointment-field-wrap"><span>Select City.*?</label>',
-            form, flags=re.S)
-        if city_field:
-            other_city = (
-                '<label class="appointment-field-wrap appointment-other-city-wrap" '
-                'data-other-city-wrap hidden><span>City Name <b aria-hidden="true">*</b></span>'
-                '<input class="input-field contact" maxlength="100" name="Other-City" '
-                'data-name="Other City" data-appointment-other-city '
-                'placeholder="Enter your city name" autocomplete="address-level2" type="text"></label>'
-            )
-            form = form[:city_field.end()] + other_city + form[city_field.end():]
-
-    # A datalist provides a native, keyboard-friendly searchable condition
-    # picker without introducing a third-party widget or network dependency.
-    disease_label = re.search(
-        r'<label class="appointment-field-wrap"><span>Select Disease.*?</label>',
-        form, flags=re.S)
-    if disease_label:
-        searchable_disease = (
-            '<label class="appointment-field-wrap"><span>Select Disease / Condition '
-            '<b aria-hidden="true">*</b></span>'
-            '<input class="input-field contact appointment-search-input" name="Disease" '
-            'data-name="Select Disease / Condition" data-appointment-disease '
-            'list="appointment-disease-options" placeholder="Search or select a condition" '
-            'autocomplete="off" required>'
-            '<datalist id="appointment-disease-options">'
-            '<option value="Knee Pain"><option value="Varicose Veins">'
-            '<option value="Prostate Enlargement"><option value="Piles">'
-            '<option value="Breast Fibroadenoma"><option value="Heel Pain">'
-            '<option value="Frozen Shoulder"><option value="Hair Fall">'
-            '<option value="Obesity"><option value="Lymphedema">'
-            '<option value="Tennis Elbow / Golfer’s Elbow">'
-            '<option value="Vascular Malformation"><option value="Carpal Tunnel Syndrome">'
-            '<option value="Other Health Condition"></datalist></label>'
-        )
-        form = form[:disease_label.start()] + searchable_disease + form[disease_label.end():]
-
-    form = re.sub(
-        r'<button type="submit"([^>]*appointment-submit-button[^>]*)>.*?</button>',
-        r'<button type="submit"\1><span>Book Appointment</span>'
-        '<span class="booking-button-icon" aria-hidden="true">'
-        '<svg viewBox="0 0 24 24" focusable="false"><path d="M7 3v3m10-3v3M4.5 9.5h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 9 2 2 4-4"/></svg>'
-        '</span></button>', form, count=1, flags=re.S)
-
-    done_block = W.block_by_class(form, "w-form-done")
-    if done_block:
-        success = (
-            '<div class="success-message-2 w-form-done">'
-            '<div class="booking-success-title">Appointment Request Submitted Successfully!</div>'
-            '<p>Thank you! Your appointment request has been received. Our hospital team will contact you shortly to confirm your appointment.</p>'
-            '</div>'
-        )
-        form = form[:done_block[0]] + success + form[done_block[1]:]
-
-    contact_strip = (
-        '<div class="booking-contact-strip" aria-label="Appointment phone numbers">'
-        '<span>Our hospital team will contact you to confirm your appointment.</span>'
-        '<span class="booking-contact-numbers">'
-        '<a href="tel:+919909908428">+91 99099 08428</a>'
-        '<span aria-hidden="true">|</span>'
-        '<a href="tel:+919909903449">+91 99099 03449</a>'
-        '</span></div>'
-    )
-    form = form.replace('</form>', contact_strip + '</form>', 1)
-
-    hero = '''<section class="booking-page-hero" aria-labelledby="booking-page-title">
-      <div class="booking-page-hero-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" focusable="false"><path d="M14 7v7m20-7v7M9 19h30M12 11h24a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Zm7 17 5 5 9-10"/></svg>
-      </div>
-      <p class="booking-page-eyebrow">Bankers Vascular Hospital</p>
-      <h1 id="booking-page-title">Book Your Appointment</h1>
-      <p class="booking-page-gujarati" lang="gu">તમારી અપોઇન્ટમેન્ટ બુક કરો</p>
-    </section>'''
-
-    head_end = html.lower().find('</head>')
-    body_end = html.lower().rfind('</body>')
-    script_start = html.rfind('<script src="https://d3e54')
-    if head_end < 0 or body_end < 0 or script_start < 0:
-        warn("booking page could not isolate document head or scripts")
-        return html
-    head = html[:head_end + len('</head>')]
-    scripts = html[script_start:body_end]
-    body = (
-        '<body class="body-2 booking-page">'
-        '<main class="page-wrapper booking-page-wrapper">'
-        '<main class="main-wrapper">' + header + hero +
-        '<section class="booking-page-main" aria-label="Appointment booking">'
-        '<div class="booking-page-container">' + form + '</div></section>'
-        '</main>' + footer + '</main>' + scripts + '</body></html>'
-    )
-    return head + body
-
-
-def award_article_item(cms):
-    """Build the private, direct-linked award article without adding a CMS row.
-
-    The article is intentionally not part of the Blogs collection, so it is
-    absent from the public Blog archive, home cards, author lists and category
-    lists. It still uses the shared blog detail template and can be opened from
-    the homepage recognition card.
-    """
-    author = cms.by_slug.get("blog-author", {}).get(MOHAL_BLOG_AUTHOR_SLUG)
-    return cmsdata.Item({
-        "Name": AWARD_ARTICLE_TITLE,
-        "Slug": AWARD_ARTICLE_SLUG,
-        "Short Details": AWARD_ARTICLE_EXCERPT,
-        "Meta Description": (
-            "Read about Dr. Mohal Banker’s National Achievers Award recognition "
-            "and Bankers Vascular Centre’s approach to responsible, minimally "
-            "invasive varicose veins care."
-        ),
-        "Main Image": "/images/midday-mirchi-recognition.webp",
-        "Main Details": read(AWARD_ARTICLE_CONTENT),
-        "_collection": "blog",
-        "_url": AWARD_ARTICLE_URL,
-        "_date": None,
-        "_author": author,
-    })
-
-
-def customise_award_article(html, cms, binder, assets):
-    """Fill the shared blog detail shell with the supplied award article."""
-    spec = next(s for s in CFG.COLLECTIONS if s["key"] == "blog")
-    item = award_article_item(cms)
-    for binding in spec.get("bind", []):
-        if binding["kind"] != "link":
-            html = binder._one(html, item, binding, item.url)
-    html = fill_author_block(html, spec, item, assets)
-    html = fill_blog_discovery_links(html, spec, item, cms)
-    html = fill_detail_lists(html, spec, item, cms, binder)
-    return add_article_schema(html, spec, item, assets)
 
 
 def add_bankers_notes_nav(html, current=False):
@@ -1736,6 +1192,28 @@ def add_bankers_notes_nav(html, current=False):
                r'<div class="nav-line"></div>\s*'
                r'<a href="(?:/blog|blog\.html)"[^>]*>Blog</a>\s*</li>)')
     return re.sub(pattern, r'\1\n                ' + link, html, count=1)
+
+
+def add_youtube_nav(html, current=False):
+    """Add the YouTube page to the shared header and footer when absent."""
+    if re.search(r'href="/youtube"[^>]*>\s*YouTube\s*</a>', html):
+        return html
+    current_attr = ' aria-current="page"' if current else ''
+    current_class = ' w--current' if current else ''
+    nav_link = ('<li class="nav-list-item position-relative">\n'
+                '                  <div class="nav-line"></div>\n'
+                '                  <a href="/youtube"%s class="nav-link text-block-8%s">YouTube</a>\n'
+                '                </li>') % (current_attr, current_class)
+    nav_pattern = (r'(<li class="nav-list-item position-relative">\s*'
+                   r'<div class="nav-line"></div>\s*'
+                   r'<a href="/(?:bankers-notes|blog)"[^>]*>[^<]+</a>\s*</li>)')
+    html = re.sub(nav_pattern, r'\1\n                ' + nav_link, html, count=1, flags=re.S)
+    footer_link = ('<a href="/youtube" class="footer-link-two w-inline-block">'
+                   '<div class="w-embed"><span aria-hidden="true">›</span></div>'
+                   '<div>YouTube</div></a>')
+    footer_pattern = r'(<a href="/blog" class="footer-link-two w-inline-block">.*?</a>)'
+    return re.sub(footer_pattern, r'\1\n                ' + footer_link,
+                  html, count=1, flags=re.S)
 
 
 def add_bng_con_2026_nav(html, current=False):
@@ -1845,12 +1323,34 @@ def customise_bng_con_2026(html):
 
     html = re.sub(
         r'<section class="team-member-section">.*?</section>\s*<div class="div-block-32">',
-        '''<section class="conference-status-section" aria-labelledby="conference-status-heading">
-        <div class="conference-section-inner conference-status-inner">
-          <p class="conference-eyebrow">PROGRAMME UPDATE</p>
-          <h2 id="conference-status-heading">Speakers and agenda</h2>
-          <p>Speaker profiles and the detailed agenda will be published here once confirmed.</p>
-          <p class="conference-status-label">To Be Announced</p>
+        '''<section class="conference-status-section conference-speakers-section" aria-labelledby="conference-status-heading">
+        <div class="conference-section-inner">
+          <p class="conference-eyebrow">FEATURED SPEAKERS</p>
+          <h2 id="conference-status-heading">Meet our experienced doctors</h2>
+          <p class="conference-speakers-intro">Meet the Bankers Vascular Centre doctors featured in the BnG Conference 2026 programme.</p>
+          <div class="conference-speaker-grid">
+            <article class="conference-speaker-card">
+              <a class="conference-speaker-image-link" href="/our-doctors/dr-mohal-banker" aria-label="View Dr. Mohal Banker profile"><img src="images/doctor-card-mohal-banker.png" width="305" height="350" loading="lazy" alt="Dr. Mohal Banker"></a>
+              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-mohal-banker">Dr. Mohal Banker</a></h3><p>Interventional Radiologist<br>MBBS, DMRD<br>Director</p><a class="conference-speaker-link" href="/our-doctors/dr-mohal-banker">Know More</a></div>
+            </article>
+            <article class="conference-speaker-card">
+              <a class="conference-speaker-image-link" href="/our-doctors/dr-rozil-gandhi" aria-label="View Dr. Rozil Gandhi profile"><img src="images/doctor-card-rozil-gandhi.png" width="305" height="350" loading="lazy" alt="Dr. Rozil Gandhi"></a>
+              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-rozil-gandhi">Dr. Rozil Gandhi</a></h3><p>Interventional Radiologist<br>MBBS, DMRD<br>Joint Director</p><a class="conference-speaker-link" href="/our-doctors/dr-rozil-gandhi">Know More</a></div>
+            </article>
+            <article class="conference-speaker-card">
+              <a class="conference-speaker-image-link" href="/our-doctors/dr-chandresh-bharada" aria-label="View Dr. Chandresh Bharada profile"><img src="images/doctor-card-chandresh-bharada.png" width="305" height="350" loading="lazy" alt="Dr. Chandresh Bharada"></a>
+              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-chandresh-bharada">Dr. Chandresh Bharada</a></h3><p>Interventional Radiologist</p><a class="conference-speaker-link" href="/our-doctors/dr-chandresh-bharada">Know More</a></div>
+            </article>
+            <article class="conference-speaker-card">
+              <a class="conference-speaker-image-link" href="/our-doctors/dr-dimple" aria-label="View Dr. Dimple Parmar profile"><img src="images/doctor-card-dimple-parmar.png" width="305" height="350" loading="lazy" alt="Dr. Dimple Parmar"></a>
+              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-dimple">Dr. Dimple Parmar</a></h3><p>Operational Head &amp; Head Consultant</p><a class="conference-speaker-link" href="/our-doctors/dr-dimple">Know More</a></div>
+            </article>
+            <article class="conference-speaker-card">
+              <a class="conference-speaker-image-link" href="/our-doctors/dr-pratiksha-patoliya" aria-label="View Dr. Pratiksha Patoliya profile"><img src="images/doctor-card-pratiksha-patoliya.png" width="305" height="350" loading="lazy" alt="Dr. Pratiksha Patoliya"></a>
+              <div class="conference-speaker-card-content"><h3><a href="/our-doctors/dr-pratiksha-patoliya">Dr. Pratiksha Patoliya</a></h3><p>Consultant Doctor</p><a class="conference-speaker-link" href="/our-doctors/dr-pratiksha-patoliya">Know More</a></div>
+            </article>
+          </div>
+          <p class="conference-status-label">Detailed agenda coming soon</p>
         </div>
       </section>
       <div class="div-block-32">''', html, count=1, flags=re.S)
@@ -1896,6 +1396,19 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-status-inner { max-width: 760px; }
   .conference-2026-page .conference-status-inner p:not(.conference-eyebrow):not(.conference-status-label) { color: #49616c; font-size: 17px; line-height: 1.65; }
   .conference-2026-page .conference-status-label { display: inline-block; margin: 8px 0 0; padding: 12px 20px; border-radius: 999px; background: #eaf4f5; color: var(--conference-teal); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .conference-2026-page .conference-speakers-section { background: #cfe8ea; text-align: center; }
+  .conference-2026-page .conference-speakers-section .conference-section-inner { width: min(1180px, 100%); }
+  .conference-2026-page .conference-speakers-intro { max-width: 700px; margin: 0 auto 34px; color: #49616c; font-size: 17px; line-height: 1.65; }
+  .conference-2026-page .conference-speaker-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; text-align: center; }
+  .conference-2026-page .conference-speaker-card { overflow: hidden; border-radius: 20px; background: #fff; box-shadow: 0 14px 30px rgba(16, 40, 61, .12); }
+  .conference-2026-page .conference-speaker-image-link { display: flex; height: 236px; align-items: flex-end; justify-content: center; overflow: hidden; background: #aeb7c8; }
+  .conference-2026-page .conference-speaker-image-link img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s ease; }
+  .conference-2026-page .conference-speaker-image-link:hover img, .conference-2026-page .conference-speaker-image-link:focus-visible img { transform: scale(1.04); }
+  .conference-2026-page .conference-speaker-card-content { min-height: 172px; padding: 20px 14px 18px; }
+  .conference-2026-page .conference-speaker-card h3 { margin: 0 0 8px; color: #123f73; font-size: 20px; line-height: 1.2; }
+  .conference-2026-page .conference-speaker-card h3 a { color: inherit; text-decoration: none; }
+  .conference-2026-page .conference-speaker-card p { min-height: 48px; margin: 0 0 14px; color: #31506a; font-size: 13px; line-height: 1.45; }
+  .conference-2026-page .conference-speaker-link { display: inline-block; padding: 9px 13px; border-radius: 8px; background: #eaf4f5; color: var(--conference-navy); font-size: 12px; font-weight: 800; text-decoration: none; }
   @media screen and (max-width: 767px) {
     .conference-2026-page .conference-hero-details { font-size: 15px; }
     .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
@@ -1903,6 +1416,7 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
     .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 64px 18px; }
     .conference-2026-page .conference-about-copy, .conference-2026-page .conference-highlights, .conference-2026-page .conference-legacy-grid { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-speaker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .conference-2026-page .conference-highlights { gap: 28px; padding: 28px 22px; border-radius: 18px; }
     .conference-2026-page .conference-highlight-list { grid-template-columns: 1fr; }
   }
@@ -1913,6 +1427,7 @@ def customise_bng_con_2026(html):
                         '<a href="/bng-con-2025" class="nav-dropdown-link w-dropdown-link">'
                         'BnG Con 2025</a>', 1)
     return html
+
 
 LOVE_U_ZINDAGI_GUJARAT = [
     ("Patan Ni Vav — Reversal of Taj Mahal", "https://loveuzindagiorg.wordpress.com/2015/11/20/%e0%aa%aa%e0%aa%be%e0%aa%9f%e0%aa%a3-%e0%aa%a8%e0%ab%80-%e0%aa%b5%e0%aa%be%e0%aa%b5-reversal-of-tajmahal/", "https://mohalbankerdotcom.files.wordpress.com/2015/11/img_20241.jpg"),
@@ -2057,78 +1572,6 @@ def bankers_notes_destination_directory(cms):
             '<div class="travel-destination-grid">%s</div></section>') % destinations
 
 
-def customise_training(html):
-    """Replace the exported training body with the doctor-focused page copy.
-
-    The exported shared header, standard Training banner, footer and existing
-    floating contact widget remain sourced from the Webflow export. The page
-    body lives in a small source partial so the long medical-education layout
-    stays readable and can only affect /training.
-    """
-    fragment = read(os.path.join(SRC, "training-content.partial"))
-    chat = W.block_by_class(html, "div-block-32")
-    chat_markup = html[chat[0]:chat[1]] if chat else ""
-    hero = W.block_by_class(html, "training-hero-compact")
-    hero_markup = html[hero[0]:hero[1]] if hero else ""
-    if chat_markup and hero_markup:
-        hero_markup = hero_markup.replace(chat_markup, "")
-    fragment = fragment.replace("<!-- TRAINING_FLOATING_CHAT -->", chat_markup)
-    html = html.replace("<body>", '<body class="training-page-body">', 1)
-    return re.sub(
-        r'<main\b[^>]*class="main-wrapper"[^>]*>.*?</main>',
-        lambda _match: '<main class="main-wrapper">\n%s\n%s\n    </main>' % (hero_markup, fragment),
-        html, count=1, flags=re.S | re.I)
-
-
-def add_training_schema(html):
-    """Add only verified Course JSON-LD for the two published programmes."""
-    graph = {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Course",
-                "@id": "https://bankersvascular.com/training#gae-course",
-                "name": "Genicular Artery Embolization (GAE) Training",
-                "description": ("Professional GAE training for doctors with theoretical learning, "
-                                "10+ live training cases and hands-on experience."),
-                "provider": {
-                    "@type": "Organization",
-                    "name": "Bankers Vascular Centre",
-                    "url": "https://bankersvascular.com",
-                },
-                "offers": {
-                    "@type": "Offer",
-                    "price": "400000",
-                    "priceCurrency": "INR",
-                    "description": "Published one-time programme fee",
-                },
-            },
-            {
-                "@type": "Course",
-                "@id": "https://bankersvascular.com/training#varicose-course",
-                "name": "Varicose Veins Treatment Training",
-                "description": ("Professional Varicose Veins Treatment Training for doctors with "
-                                "five theoretical modules, an online course option, hands-on experience "
-                                "and personalized training."),
-                "provider": {
-                    "@type": "Organization",
-                    "name": "Bankers Vascular Centre",
-                    "url": "https://bankersvascular.com",
-                },
-                "offers": {
-                    "@type": "Offer",
-                    "price": "200000",
-                    "priceCurrency": "INR",
-                    "description": "Published programme fee starting from INR 200000",
-                },
-            },
-        ],
-    }
-    tag = '  <script type="application/ld+json">%s</script>\n</head>' % json.dumps(
-        graph, ensure_ascii=False)
-    return html.replace("</head>", tag, 1)
-
-
 def customise_bankers_notes(html, cms):
     """Turn the cloned blog archive into Dr. Mohal Banker's personal page."""
     html = html.replace("Our Blog", "Bankers Notes")
@@ -2158,16 +1601,7 @@ def build_shells(pages, cms, binder, assets):
     for page in pages:
         extra = CFG.EXTRA_SHELL_PAGES.get(page, {})
         source = extra.get("source", page)
-        source_html = read(os.path.join(SRC, source))
-        if page == "training.html":
-            source_html = customise_training(source_html)
-        html = prepare_shell(source_html, cms, binder, page)
-        if page in {
-                "book-appointment.html",
-                "book-appointment-ahmedabad.html",
-                "book-appointment-vadodara.html",
-        }:
-            html = customise_booking_page(html)
+        html = prepare_shell(read(os.path.join(SRC, source)), cms, binder, page)
         if page == "nanofat-for-joint-pain.html":
             html = nanofat.customise_shell(html)
             # The standalone form is injected after the shared shell pass, so
@@ -2177,16 +1611,14 @@ def build_shells(pages, cms, binder, assets):
             html = customise_bankers_notes(html, cms)
         if page == "bng-con-2026.html":
             html = customise_bng_con_2026(html)
-        if page == "dr-mohal-banker-award.html":
-            html = customise_award_article(html, cms, binder, assets)
-        html = add_bankers_notes_nav(html, current=(page == "bankers-notes.html"))
+        html = add_youtube_nav(
+            add_bankers_notes_nav(html, current=(page == "bankers-notes.html")),
+            current=(page == "youtube.html"),
+        )
         html = add_bng_con_2026_nav(html, current=(page == "bng-con-2026.html"))
         out_rel = extra.get("output", CFG.DIRECTORY_PAGES.get(page, page))
         url = page_url(page)
-        # Shell aliases reuse the source page's CMS bindings as well as its
-        # markup. This keeps public utility routes (such as appointment
-        # booking links) free of Webflow's unbound collection placeholders.
-        specs = CFG.PAGE_LISTS.get(page, CFG.PAGE_LISTS.get(source, []))
+        specs = CFG.PAGE_LISTS.get(page, [])
 
         paginated = [s for s in specs if s.get("paginate")]
         plain = [s for s in specs if not s.get("paginate")]
@@ -2197,25 +1629,15 @@ def build_shells(pages, cms, binder, assets):
             metadata = {**extra, **STATIC_META.get(page, {})}
             html = set_head_meta(html, title=metadata.get("title"),
                                  desc=metadata.get("desc"), canonical=CFG.SITE_URL + url,
-                                 image=metadata.get("image"),
                                  keywords=metadata.get("keywords"),
-                                 og_title=metadata.get("og_title"),
-                                 og_desc=metadata.get("og_desc"),
-                                 noindex=page in CFG.NOINDEX_PAGES,
-                                 robots=("index, follow"
-                                         if page == "book-appointment.html" else None))
+                                 noindex=page in CFG.NOINDEX_PAGES)
             if page not in CFG.NOINDEX_PAGES:
-                html = ensure_meta_description(enforce_single_h1(html))
-                if page != "training.html":
-                    html = add_seo_internal_links(html, url)
+                html = add_seo_internal_links(ensure_meta_description(enforce_single_h1(html)), url)
                 html = add_page_schema(html, url)
                 if page == "nanofat-for-joint-pain.html":
                     html = nanofat.add_schema(html, CFG.SITE_URL)
-                if page == "training.html":
-                    html = add_training_schema(html)
             write(out_rel, html)
-            lastmod = CFG.SITEMAP_LASTMOD.get(page, CFG.SITEMAP_LASTMOD.get(source))
-            written.append((out_rel, url, page not in CFG.NOINDEX_PAGES, lastmod))
+            written.append((out_rel, url, page not in CFG.NOINDEX_PAGES))
             continue
 
         spec = paginated[0]
@@ -2246,37 +1668,11 @@ def build_shells(pages, cms, binder, assets):
             page_html = add_seo_internal_links(ensure_meta_description(enforce_single_h1(page_html)), purl)
             page_html = add_page_schema(page_html, purl)
             write(rel, page_html)
-            updated = [item.get("_updated") for item in chunk if item.get("_updated")]
-            lastmod = max(updated).strftime("%Y-%m-%d") if updated else None
-            written.append((rel, purl, True, lastmod))
+            written.append((rel, purl, True))
     return written
 
 
 # ------------------------------------------------------------------ detail pass
-
-# These URLs match the active mobile CSS backgrounds, including the GAE
-# stylesheet override. Restrict preloads to the pages verified against CSS.
-MOBILE_HERO_PRELOADS = {
-    ("departments", "knee-pain"): "mobile-departments-knee-pain.webp",
-    ("departments", "varicose-veins"): "mobile-departments-varicose-veins.webp",
-    ("departments", "piles"): "mobile-departments-piles.webp",
-    ("departments", "prostate"): "mobile-departments-prostate.webp",
-    ("departments", "breast-fibroadenoma"): "mobile-departments-breast-fibroadenoma.webp",
-    ("varicose-veins", "ahmedabad"): "mobile-varicose-veins-ahmedabad.webp",
-}
-
-# The Absolute Ethanol treatment has a dedicated vascular-malformation hero
-# already used by the matching disease artwork. Keep this override route-local
-# so other treatment pages continue using their CMS background images.
-TREATMENT_HERO_OVERRIDES = {
-    "absolute-ethanol-embolization-for-vascular-malformations":
-        "/images/disease-hero-vascular-malformation.png",
-}
-
-TREATMENT_MOBILE_HERO_OVERRIDES = {
-    "absolute-ethanol-embolization-for-vascular-malformations":
-        "../images/mobile-departments-vascular-malformation.webp",
-}
 
 def build_details(cms, binder, assets):
     written = []
@@ -2287,30 +1683,20 @@ def build_details(cms, binder, assets):
         key = spec["key"]
         # The nav/junk/link/form work is identical for every item, so do it
         # once per template rather than 282 times.
-        base = add_bankers_notes_nav(
-            prepare_shell(read(os.path.join(SRC, tpl)), cms, binder, tpl))
+        base = add_youtube_nav(add_bankers_notes_nav(
+            prepare_shell(read(os.path.join(SRC, tpl)), cms, binder, tpl)))
         items = cms.published[key]
         for item in items:
             html = render_detail(base, spec, item, cms, binder, assets)
             rel = "%s/%s.html" % (spec["folder"], item.slug)
             write(rel, html)
-            lastmod = item.get("_updated") or item.get("_date")
-            lastmod = lastmod.strftime("%Y-%m-%d") if lastmod else None
-            written.append((rel, item.url, True, lastmod))
+            written.append((rel, item.url, True))
         print("  %-24s %3d pages" % (key, len(items)))
     return written
 
 
 def render_detail(base, spec, item, cms, binder, assets):
     html = base
-
-    treatment_hero = (TREATMENT_HERO_OVERRIDES.get(item.slug)
-                      if spec["key"] == "treatment" else None)
-    if treatment_hero:
-        # Work on a copy so the CMS item remains the source-of-truth record for
-        # related-content rendering elsewhere in the same build.
-        item = cmsdata.Item(item)
-        item["background"] = treatment_hero
 
     if (spec["key"] == "blog"
             and str(item.get("Bankers Notes", "")).lower() == "true"):
@@ -2321,13 +1707,6 @@ def render_detail(base, spec, item, cms, binder, assets):
 
     for b in spec.get("bind", []):
         html = binder._one(html, item, b, item.url) if b["kind"] != "link" else html
-
-    if spec["key"] == "our-doctors" and item.slug in {
-        "dr-rozil-gandhi", "dr-mohal-banker", "dr-dimple",
-    }:
-        html = binder._one(html, item,
-                           {"cls": "breadcrumb-heading-3", "field": "Name", "kind": "text"},
-                           item.url)
 
     # Long blog headlines must remain wholly inside the shared hero, above the
     # breadcrumb.  Mark them here instead of altering the published title or
@@ -2356,13 +1735,6 @@ def render_detail(base, spec, item, cms, binder, assets):
         hero = W.find_by_class(html, hero_class)
         if hero >= 0:
             mobile_asset = "../images/mobile-%s-%s.webp" % (spec["key"], item.slug)
-            if spec["key"] == "treatment":
-                mobile_asset = TREATMENT_MOBILE_HERO_OVERRIDES.get(
-                    item.slug, mobile_asset)
-            if spec["key"] == "non-surgical-knee-pain":
-                # All six Knee Pain location pages use the same artwork as
-                # the main Knee Pain Treatment page at every breakpoint.
-                mobile_asset = "../images/mobile-departments-knee-pain.webp"
             html = W.edit_open_tag(
                 html, hero,
                 lambda t: W.set_attr(
@@ -2372,36 +1744,6 @@ def render_detail(base, spec, item, cms, binder, assets):
                     "style", (W.get_attr(t, "style") or "") +
                     ";--responsive-hero-image:url('%s')" % mobile_asset),
             )
-            if (spec["key"] == "treatment" and
-                    item.get("background", "").startswith("/images/treatment-hero-")):
-                hero = W.find_by_class(html, hero_class)
-                html = W.edit_open_tag(
-                    html, hero, lambda t: W.set_attr(
-                        W.add_class(t, "updated-treatment-hero"), "style",
-                        (W.get_attr(t, "style") or "") +
-                        ";--updated-treatment-image:url('%s')" %
-                        item.get("background")))
-            updated_disease = (spec["key"] in (
-                "departments", "varicose-veins", "non-surgical-knee-pain") and
-                item.get("background", "").startswith("/images/disease-hero-"))
-            if updated_disease:
-                hero = W.find_by_class(html, hero_class)
-                html = W.edit_open_tag(
-                    html, hero, lambda t: W.set_attr(
-                        W.add_class(t, "updated-disease-hero"), "style",
-                        (W.get_attr(t, "style") or "") +
-                        ";--updated-disease-image:url('%s')" %
-                        item.get("background")))
-            preload = MOBILE_HERO_PRELOADS.get((spec["key"], item.slug))
-            if updated_disease:
-                preload = None
-            if preload and os.path.isfile(os.path.join(SRC, "images", preload)):
-                # The viewport must be parsed before evaluating this media query.
-                html = re.sub(
-                    r'<meta\b[^>]*\bname="viewport"[^>]*>',
-                    lambda m: m.group(0) + '\n  <link rel="preload" as="image" '
-                    'href="/images/%s" media="(max-width: 767px)">' % preload,
-                    html, count=1, flags=re.I)
 
     html = fill_repeated_richtext(html, spec, item, assets)
     html = fill_author_block(html, spec, item, assets)
@@ -2409,7 +1751,6 @@ def render_detail(base, spec, item, cms, binder, assets):
     html = fill_blog_discovery_links(html, spec, item, cms)
     html = fill_detail_lists(html, spec, item, cms, binder)
     html = apply_city_opening_hours(html, item.url)
-    html = apply_vadodara_landing_contact(html, item.url)
 
     title_txt = item.get_text(*spec.get("title", ["Name"]))
     tpl_title = re.search(r"<title>(.*?)</title>", base, re.S).group(1).strip()
@@ -2417,9 +1758,7 @@ def render_detail(base, spec, item, cms, binder, assets):
         full_title = "%s %s" % (title_txt, tpl_title)
     else:
         full_title = "%s %s" % (title_txt, CFG.BRAND_TITLE)
-    full_title = re.sub(r"\s*\|\s*", " | ", full_title).strip(" |")
-    full_title = DETAIL_TITLE_OVERRIDES.get((spec["key"], item.slug), full_title)
-    desc = item.get_text("Meta Description", *spec.get("desc", []))
+    desc = item.get_text(*spec.get("desc", []))
     desc = re.sub(r"<[^>]+>", " ", desc)
     desc = re.sub(r"\s+", " ", htmllib.unescape(desc)).strip()[:300]
     desc = DETAIL_META_OVERRIDES.get((spec["key"], item.slug), desc)
@@ -2679,85 +2018,12 @@ def add_article_schema(html, spec, item, assets):
         # Do not attribute another author's post to Dr. Mohal Banker.
         data["author"] = {"@type": "Person", "name": author.name,
                           "url": CFG.SITE_URL + author.url}
-    desc = re.sub(r"\s+", " ", item.get_text("Meta Description", "Short Details"))[:300]
+    desc = re.sub(r"\s+", " ", item.get_text("Short Details"))[:300]
     if desc:
         data["description"] = desc
     tag = ('  <script type="application/ld+json">%s</script>\n</head>'
            % json.dumps(data, ensure_ascii=False))
     return html.replace("</head>", tag, 1)
-
-
-def _location_schema_node(key, page_url):
-    location = ENTITY_SCHEMA.LOCATIONS[key]
-    location_type = "Hospital" if key == "ahmedabad" else "MedicalClinic"
-    node = {
-        "@type": location_type,
-        "@id": location["id"],
-        "name": location["name"],
-        "url": page_url,
-        "telephone": location["telephone"],
-        "parentOrganization": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": location["street_address"],
-            "addressLocality": location["city"],
-            "addressRegion": "Gujarat",
-            "postalCode": location["postal_code"],
-            "addressCountry": "IN",
-        },
-    }
-    hours = location.get("opening_hours")
-    if hours:
-        node["openingHoursSpecification"] = [{
-            "@type": "OpeningHoursSpecification",
-            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday",
-                           "Friday", "Saturday"],
-            "opens": hours["opens"],
-            "closes": hours["closes"],
-        }]
-    return node
-
-
-def _opd_location_schema_node(city, page_url):
-    """Describe a visiting OPD venue without presenting it as a branch."""
-    location = CITY_LOCATION_DATA.get(city)
-    if not location or not location.get("_opd_synced"):
-        return None
-    location_id = location.get("source_location_id") or "opd-%s" % city
-    address = location.get("address", "")
-    region = "Rajasthan" if "rajasthan" in address.lower() else "Gujarat"
-    map_url = location.get("map_url")
-    if not map_url:
-        query = urllib.parse.quote_plus("%s, %s" % (location["name"], address))
-        map_url = "https://www.google.com/maps/search/?api=1&query=%s" % query
-    return {
-        "@type": "Place",
-        "@id": "%s/#%s" % (CFG.SITE_URL, location_id),
-        "name": location["name"],
-        "description": (
-            "Visiting OPD consultation location for Bankers Vascular Centre; "
-            "availability follows the published OPD schedule."
-        ),
-        "url": CFG.SITE_URL + page_url,
-        "address": {
-            "@type": "PostalAddress",
-            "streetAddress": address,
-            "addressLocality": location.get("city", ""),
-            "addressRegion": region,
-            "postalCode": location.get("postal_code", ""),
-            "addressCountry": "IN",
-        },
-        "hasMap": map_url,
-        "containedInPlace": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
-    }
-
-
-def _schema_description(item):
-    if not item:
-        return ""
-    text = item.get_text("Meta Description", "Department Short Details")
-    text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", htmllib.unescape(text)).strip()[:300]
 
 
 def add_page_schema(html, url, spec=None, item=None):
@@ -2776,31 +2042,6 @@ def add_page_schema(html, url, spec=None, item=None):
         # There is no published /our-doctors archive; do not manufacture one.
         crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
                               "name": item.name, "item": CFG.SITE_URL + url}]
-    elif spec and spec.get("key") == "treatment" and item:
-        # The treatment collection has no published index page.
-        crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
-                              "name": item.name, "item": CFG.SITE_URL + url}]
-    elif spec and spec.get("key") == "non-surgical-knee-pain" and item:
-        crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
-                              "name": "Knee Pain", "item": CFG.SITE_URL + "/departments/knee-pain"},
-                  {"@type": "ListItem", "position": 3,
-                   "name": item.name, "item": CFG.SITE_URL + url}]
-    elif spec and spec.get("key") == "varicose-veins" and item:
-        crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
-                              "name": "Varicose Veins", "item": CFG.SITE_URL + "/departments/varicose-veins"},
-                  {"@type": "ListItem", "position": 3,
-                   "name": item.name, "item": CFG.SITE_URL + url}]
-    elif spec and spec.get("key") in ("blog-author", "blog-category") and item:
-        # These collections do not have public index pages.
-        crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
-                              "name": "Blog", "item": CFG.SITE_URL + "/blog"},
-                  {"@type": "ListItem", "position": 3,
-                   "name": item.name, "item": CFG.SITE_URL + url}]
-    elif re.fullmatch(r"/blog/page/[1-9][0-9]*", url):
-        crumbs = [crumbs[0], {"@type": "ListItem", "position": 2,
-                              "name": "Blog", "item": CFG.SITE_URL + "/blog"},
-                  {"@type": "ListItem", "position": 3,
-                   "name": "Page " + url.rsplit("/", 1)[-1], "item": CFG.SITE_URL + url}]
     canonical_url = CFG.SITE_URL + url
     graph = [{
         "@type": "BreadcrumbList", "@id": CFG.SITE_URL + url + "#breadcrumb",
@@ -2812,37 +2053,36 @@ def add_page_schema(html, url, spec=None, item=None):
         "about": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
         "breadcrumb": {"@id": canonical_url + "#breadcrumb"},
     }]
-    if url == "/about-banker-vascular-center":
-        # Keep the existing shared Organization and branch entities as the
-        # single source of truth. The AboutPage only references them; it does
-        # not create duplicate Hospital/MedicalClinic nodes.
-        graph[1].update({
-            "@type": ["AboutPage", "WebPage"],
-            "name": "About Bankers Vascular Centre",
-            "description": STATIC_META["about-banker-vascular-center.html"]["desc"],
-            "mainEntity": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
-            "mentions": [
-                {"@id": ENTITY_SCHEMA.ENTITY_IDS["ahmedabad_location"]},
-                {"@id": ENTITY_SCHEMA.ENTITY_IDS["vadodara_location"]},
-            ],
-        })
-        graph.append({
-            "@type": "ItemList",
-            "@id": canonical_url + "#hospital-locations",
-            "name": "Bankers Vascular Centre hospital locations",
-            "itemListElement": [
-                {"@type": "ListItem", "position": 1,
-                 "name": "Ahmedabad – Satellite",
-                 "item": {"@id": ENTITY_SCHEMA.ENTITY_IDS["ahmedabad_location"]}},
-                {"@type": "ListItem", "position": 2,
-                 "name": "Vadodara – Akota",
-                 "item": {"@id": ENTITY_SCHEMA.ENTITY_IDS["vadodara_location"]}},
-            ],
-        })
     if url == "/":
         locations = []
-        for key in ENTITY_SCHEMA.LOCATIONS:
-            locations.append(_location_schema_node(key, canonical_url))
+        for key, location in ENTITY_SCHEMA.LOCATIONS.items():
+            location_type = "Hospital" if key == "ahmedabad" else "MedicalClinic"
+            location_node = {
+                "@type": location_type,
+                "@id": location["id"],
+                "name": location["name"],
+                "url": canonical_url,
+                "telephone": location["telephone"],
+                "parentOrganization": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
+                "address": {
+                    "@type": "PostalAddress",
+                    "streetAddress": location["street_address"],
+                    "addressLocality": location["city"],
+                    "addressRegion": "Gujarat",
+                    "postalCode": location["postal_code"],
+                    "addressCountry": "IN",
+                },
+            }
+            hours = location.get("opening_hours")
+            if hours:
+                location_node["openingHoursSpecification"] = [{
+                    "@type": "OpeningHoursSpecification",
+                    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday",
+                                   "Friday", "Saturday"],
+                    "opens": hours["opens"],
+                    "closes": hours["closes"],
+                }]
+            locations.append(location_node)
         graph.extend((
             {"@type": "WebSite", "@id": ENTITY_SCHEMA.ENTITY_IDS["website"],
              "url": CFG.SITE_URL + "/", "name": "Bankers Vascular",
@@ -2856,27 +2096,6 @@ def add_page_schema(html, url, spec=None, item=None):
     city = url.rsplit("/", 1)[-1]
     if url.startswith(("/varicose-veins/", "/non-surgical-knee-pain/")) and city in ENTITY_SCHEMA.LOCATIONS:
         graph[1]["about"] = {"@id": ENTITY_SCHEMA.LOCATIONS[city]["id"]}
-        graph[1]["mainEntity"] = {"@id": ENTITY_SCHEMA.LOCATIONS[city]["id"]}
-        graph.append(_location_schema_node(city, canonical_url))
-    if url.startswith(("/varicose-veins/", "/non-surgical-knee-pain/")):
-        opd_location = _opd_location_schema_node(city, url)
-        if opd_location:
-            graph.append(opd_location)
-    if spec and spec.get("key") == "treatment" and item:
-        procedure_id = canonical_url + "#medical-procedure"
-        procedure = {
-            "@type": "MedicalProcedure",
-            "@id": procedure_id,
-            "name": item.name,
-            "url": canonical_url,
-            "mainEntityOfPage": {"@id": canonical_url + "#webpage"},
-            "provider": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
-        }
-        description = _schema_description(item)
-        if description:
-            procedure["description"] = description
-        graph[1]["mainEntity"] = {"@id": procedure_id}
-        graph.append(procedure)
     if spec and spec.get("key") == "blog-author" and item and item.slug == MOHAL_BLOG_AUTHOR_SLUG:
         # Reference the one existing doctor Person rather than creating a
         # second Person for the author archive.
@@ -2898,14 +2117,14 @@ def add_page_schema(html, url, spec=None, item=None):
             "affiliation": {"@id": ENTITY_SCHEMA.ENTITY_IDS["organization"]},
             "knowsAbout": [
                 "Interventional Radiology",
-                "Varicose Veins - Laser, RFA, VenaSeal",
-                "Knee Osteoarthritis - Genicular Artery Embolization (GAE)",
-                "Enlarged Prostate (BPH) - Prostatic Artery Embolization (PAE)",
-                "Piles - Hemorrhoidal Artery Embolization (HAE)",
-                "Uterine Fibroids - Uterine Fibroid Embolization (UFE)",
-                "Frozen Shoulder - Minimally Invasive Treatment",
-                "Chronic Heel Pain - Image-Guided Treatment",
-                "Breast Fibroadenoma - Vacuum-Assisted Excision (VABB)",
+                "Varicose Veins – Laser, RFA, VenaSeal",
+                "Knee Osteoarthritis – Genicular Artery Embolization (GAE)",
+                "Enlarged Prostate (BPH) – Prostatic Artery Embolization (PAE)",
+                "Piles – Hemorrhoidal Artery Embolization (HAE)",
+                "Uterine Fibroids – Uterine Fibroid Embolization (UFE)",
+                "Frozen Shoulder – Minimally Invasive Treatment",
+                "Chronic Heel Pain – Image-Guided Treatment",
+                "Breast Fibroadenoma – Vacuum-Assisted Excision (VABB)",
             ],
         }
         if image:
@@ -3036,15 +2255,13 @@ def copy_static(assets):
 
 
 def write_sitemap(written):
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     urls = []
-    for entry in written:
-        _rel, url, indexable = entry[:3]
-        lastmod = entry[3] if len(entry) > 3 else None
+    for _rel, url, indexable in written:
         if not indexable:
             continue
-        loc = CFG.SITE_URL + urllib.parse.quote(url, safe="/-_.~")
-        lastmod_tag = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
-        urls.append("  <url><loc>%s</loc>%s</url>" % (loc, lastmod_tag))
+        urls.append("  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>"
+                    % (CFG.SITE_URL, urllib.parse.quote(url, safe="/-_.~"), today))
     write("sitemap.xml",
           '<?xml version="1.0" encoding="UTF-8"?>\n'
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -3059,7 +2276,6 @@ def main():
 
     global PAGE_URLS, PAGINATION_TEMPLATE
     os.chdir(ROOT)
-    sync_opd_locations()
 
     import assets as assets_mod
     assets = assets_mod.AssetMap(skip_download=args.skip_assets)
@@ -3114,3 +2330,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
