@@ -17275,10 +17275,14 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new {
 html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item {
   display: block;
   min-width: 0;
+  padding: 0;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 8px;
+  box-sizing: border-box;
+  border: 2px solid #c6e1e5;
+  border-radius: 18px;
   background: #eef5f6;
+  box-shadow: 0 12px 28px rgba(18, 63, 84, .10);
 }
 
 html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item img {
@@ -17290,9 +17294,31 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item img {
   transition: transform .25s ease;
 }
 
+/* A few supplied photos contain portrait framing inside a landscape file. Crop
+   that padding so every gallery card reads as a consistent landscape image. */
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-right img {
+  transform: scale(2);
+  transform-origin: 76% 50%;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-center img {
+  transform: scale(2.8);
+  transform-origin: 50% 50%;
+}
+
 html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item:hover img,
 html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item:focus-visible img {
   transform: scale(1.02);
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-right:hover img,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-right:focus-visible img {
+  transform: scale(2.04);
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-center:hover img,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-new__item--crop-center:focus-visible img {
+  transform: scale(2.84);
 }
 
 html[data-wf-page="6a6df2581c0c561f07308bee"] .photo-gallery-legacy {
@@ -17740,6 +17766,36 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card {
   border: 1px solid #dcecef;
   border-radius: 18px;
   background: #f8fcfd;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(1) {
+  border-color: #d6c36e;
+  background: #d6c36e;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(2) {
+  border-color: #5eb4c3;
+  background: #5eb4c3;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(3) {
+  border-color: #4f7034;
+  background: #4f7034;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(1) .about-principle-kicker,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(1) h3,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(1) > p:last-child {
+  color: #163f50;
+}
+
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(2) .about-principle-kicker,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(2) h3,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(2) > p:last-child,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(3) .about-principle-kicker,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(3) h3,
+html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card:nth-child(3) > p:last-child {
+  color: #ffffff;
 }
 
 html[data-wf-page="6a6df2581c0c561f07308bee"] .about-principle-card h3 {
