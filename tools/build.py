@@ -1194,20 +1194,10 @@ def add_bankers_notes_nav(html, current=False):
     return re.sub(pattern, r'\1\n                ' + link, html, count=1)
 
 
-def add_youtube_nav(html, current=False):
-    """Add the YouTube page to the shared header and footer when absent."""
-    if re.search(r'href="/youtube"[^>]*>\s*YouTube\s*</a>', html):
+def add_youtube_footer_link(html):
+    """Keep the existing footer YouTube link without adding a header item."""
+    if re.search(r'<a href="/youtube" class="footer-link-two w-inline-block">', html):
         return html
-    current_attr = ' aria-current="page"' if current else ''
-    current_class = ' w--current' if current else ''
-    nav_link = ('<li class="nav-list-item position-relative">\n'
-                '                  <div class="nav-line"></div>\n'
-                '                  <a href="/youtube"%s class="nav-link text-block-8%s">YouTube</a>\n'
-                '                </li>') % (current_attr, current_class)
-    nav_pattern = (r'(<li class="nav-list-item position-relative">\s*'
-                   r'<div class="nav-line"></div>\s*'
-                   r'<a href="/(?:bankers-notes|blog)"[^>]*>[^<]+</a>\s*</li>)')
-    html = re.sub(nav_pattern, r'\1\n                ' + nav_link, html, count=1, flags=re.S)
     footer_link = ('<a href="/youtube" class="footer-link-two w-inline-block">'
                    '<div class="w-embed"><span aria-hidden="true">›</span></div>'
                    '<div>YouTube</div></a>')
@@ -1585,9 +1575,8 @@ def build_shells(pages, cms, binder, assets):
             html = customise_bankers_notes(html, cms)
         if page == "bng-con-2026.html":
             html = customise_bng_con_2026(html)
-        html = add_youtube_nav(
+        html = add_youtube_footer_link(
             add_bankers_notes_nav(html, current=(page == "bankers-notes.html")),
-            current=(page == "youtube.html"),
         )
         html = add_bng_con_2026_nav(html, current=(page == "bng-con-2026.html"))
         out_rel = extra.get("output", CFG.DIRECTORY_PAGES.get(page, page))
@@ -1657,7 +1646,7 @@ def build_details(cms, binder, assets):
         key = spec["key"]
         # The nav/junk/link/form work is identical for every item, so do it
         # once per template rather than 282 times.
-        base = add_youtube_nav(add_bankers_notes_nav(
+        base = add_youtube_footer_link(add_bankers_notes_nav(
             prepare_shell(read(os.path.join(SRC, tpl)), cms, binder, tpl)))
         items = cms.published[key]
         for item in items:
