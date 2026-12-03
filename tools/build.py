@@ -724,6 +724,9 @@ def order_items(cms, spec):
     if spec.get("include_slugs"):
         wanted = set(spec["include_slugs"])
         items = [item for item in items if item.slug in wanted]
+    if spec.get("exclude_slugs"):
+        excluded = set(spec["exclude_slugs"])
+        items = [item for item in items if item.slug not in excluded]
     items = items[spec.get("offset", 0):]
     if spec.get("limit"):
         items = items[:spec["limit"]]
@@ -1324,6 +1327,9 @@ def customise_bng_con_2026(html):
     # BnG uses a different Webflow page interaction map, so those styles would
     # leave the copied cards hidden instead of letting the section render.
     home_doctor_section = re.sub(r'\sstyle="opacity:0"', '', home_doctor_section)
+    home_doctor_section = home_doctor_section.replace("Our Team", "BnG Conference 2026", 1)
+    home_doctor_section = home_doctor_section.replace(
+        "Meet Our Experienced Doctor", "Meet Our Conference Speakers", 1)
     html = re.sub(
         r'<section class="team-member-section">.*?</section>\s*<div class="div-block-32">',
         home_doctor_section + '\n      <div class="div-block-32">',
