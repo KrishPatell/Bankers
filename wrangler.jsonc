@@ -4,6 +4,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-08-04",
   // Reuse the committed CMS asset cache for predictable production builds.
+  // Keep the production build trigger aligned with the committed static assets.
   "build": {
     "command": "python tools/build.py --skip-assets"
   },
