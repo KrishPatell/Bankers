@@ -3,6 +3,7 @@
   "name": "bankersvascular",
   "main": "worker.js",
   "compatibility_date": "2026-08-04",
+  // Reuse the committed CMS asset cache for predictable production builds.
   "build": {
     "command": "python tools/build.py --skip-assets"
   },
