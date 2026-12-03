@@ -357,7 +357,8 @@ PAGE_LISTS = {
 PAGE_LISTS["bng-con-2026.html"] = [
     {"items_cls": "doctor-archive-list", "collection": "our-doctors",
      "order": ("Order", "numeric"), "bindings": "doctor-card",
-     "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES},
+     "field_overrides": DOCTOR_CARD_IMAGE_OVERRIDES,
+     "exclude_slugs": ["dr-janvi"]},
 ]
 
 # Bankers Notes reuses the blog archive but is intentionally limited to the
