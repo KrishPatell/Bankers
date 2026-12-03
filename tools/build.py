@@ -1231,8 +1231,8 @@ def customise_bng_con_2026(html):
     html = html.replace("BnG conference December 2025", "BnG Conference 2026 — Details &amp; Registration")
     html = html.replace(
         "Complimentary free treatment for obesity &amp; hair fall for first 5 doctors ( one question should be asked during live talked to become eligible for free treatment)<br>",
-        "Date, time, speakers and agenda: To Be Announced.<br>")
-    html = html.replace("28th December Sunday<br>9 am onwards", "Coming Soon")
+        "Date: 27 December 2026 | Time: 9:00 AM to 5:00 PM.<br>Speakers and agenda: To Be Announced.<br>")
+    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 am to 5 pm")
     html = html.replace("Free but compulsory.", "Coming Soon")
     html = html.replace('href="documents/brochure.pdf"', 'href="#" aria-disabled="true"', 1)
     html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
@@ -1250,7 +1250,7 @@ def customise_bng_con_2026(html):
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
         '<div class="big-video conference-video-placeholder conference-video-poster" role="img" aria-label="BnG Conference 2026 upcoming virtual live conference with Facebook and YouTube viewing details">'
-        '<img src="images/bng-conference-2026-live-card.png" width="1600" height="900" loading="lazy" alt="BnG Conference 2026 upcoming virtual live conference with Facebook and YouTube viewing details">'
+        '<img src="images/bng-conference-2026-live-card.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 27 December 2026 from 9:00 AM to 5:00 PM, live on Facebook and YouTube">'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/BankersVascularCentre/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
@@ -1303,7 +1303,7 @@ def customise_bng_con_2026(html):
             </article>
             <article class="conference-legacy-card conference-legacy-card--current">
               <a href="/bng-con-2026" class="conference-legacy-card-media" aria-label="Open BnG Con 2026"><span>2026</span></a>
-              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Beyond Surgery. Beyond Boundaries. Conference details, speakers and agenda: Coming Soon.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Beyond Surgery. Beyond Boundaries. 27 December 2026, 9:00 AM–5:00 PM. Speakers and agenda: Coming Soon.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
             </article>
           </div>
         </div>
@@ -1341,8 +1341,8 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-video-placeholder { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; min-height: 280px; aspect-ratio: 16 / 9; margin: 0 auto !important; padding: 32px; border: 1px solid #b8d9dd; border-radius: 18px; background: linear-gradient(135deg, #e8f5f5, #f8fbfb); color: #365d6c; text-align: center; font-size: clamp(18px, 3vw, 28px); font-weight: 700; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
   /* Keep the supplied conference artwork independent from Webflow embed sizing. */
   /* Keep the supplied conference artwork independent from Webflow embed sizing. */
-  .conference-2026-page .conference-video-poster { position: relative; display: block; height: auto !important; min-height: 0; aspect-ratio: 16 / 9 !important; overflow: hidden; padding: 0; line-height: 0; background: #e8f5f5 url("images/bng-conference-2026-live-card.png") center / cover no-repeat; }
-  .conference-2026-page .conference-video-poster img { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; max-width: none; max-height: none; object-fit: cover; opacity: 0; }
+  .conference-2026-page .conference-video-poster { position: relative; display: block; height: auto !important; min-height: 0; aspect-ratio: auto !important; overflow: hidden; padding: 0; line-height: 0; background: #e8f5f5; }
+  .conference-2026-page .conference-video-poster img { position: relative; inset: auto; display: block; width: 100% !important; height: auto !important; max-width: none; max-height: none; object-fit: contain; opacity: 1; }
   .conference-2026-page .conference-video-socials { display: flex; align-items: flex-start; justify-content: center; gap: 22px; margin: 22px auto 0; }
   .conference-2026-page .conference-video-social-card { display: flex; width: 142px; min-height: 112px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 15px 10px; border: 1px solid #edf0f2; border-radius: 16px; background: #fff; color: #163671; box-shadow: 0 9px 22px rgba(16, 40, 61, .12); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; transition: box-shadow .2s ease, transform .2s ease; }
   .conference-2026-page .conference-video-social-card:hover, .conference-2026-page .conference-video-social-card:focus-visible { box-shadow: 0 13px 28px rgba(16, 40, 61, .18); transform: translateY(-2px); }
