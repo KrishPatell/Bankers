@@ -1713,12 +1713,87 @@ def customise_booking_page(html):
     return head + body
 
 
+def customise_training(html):
+    """Replace the exported training body with the doctor-focused page copy.
+
+    The exported shared header, standard Training banner, footer and existing
+    floating contact widget remain sourced from the Webflow export. The page
+    body lives in a small source partial so the long medical-education layout
+    stays readable and can only affect /training.
+    """
+    fragment = read(os.path.join(SRC, "training-content.partial"))
+    chat = W.block_by_class(html, "div-block-32")
+    chat_markup = html[chat[0]:chat[1]] if chat else ""
+    hero = W.block_by_class(html, "training-hero-compact")
+    hero_markup = html[hero[0]:hero[1]] if hero else ""
+    if chat_markup and hero_markup:
+        hero_markup = hero_markup.replace(chat_markup, "")
+    fragment = fragment.replace("<!-- TRAINING_FLOATING_CHAT -->", chat_markup)
+    html = html.replace("<body>", '<body class="training-page-body">', 1)
+    return re.sub(
+        r'<main\b[^>]*class="main-wrapper"[^>]*>.*?</main>',
+        lambda _match: '<main class="main-wrapper">\n%s\n%s\n    </main>' % (hero_markup, fragment),
+        html, count=1, flags=re.S | re.I)
+
+
+def add_training_schema(html):
+    """Add only verified Course JSON-LD for the two published programmes."""
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Course",
+                "@id": "https://bankersvascular.com/training#gae-course",
+                "name": "Genicular Artery Embolization (GAE) Training",
+                "description": ("Professional GAE training for doctors with theoretical learning, "
+                                "10+ live training cases and hands-on experience."),
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Bankers Vascular Centre",
+                    "url": "https://bankersvascular.com",
+                },
+                "offers": {
+                    "@type": "Offer",
+                    "price": "400000",
+                    "priceCurrency": "INR",
+                    "description": "Published one-time programme fee",
+                },
+            },
+            {
+                "@type": "Course",
+                "@id": "https://bankersvascular.com/training#varicose-course",
+                "name": "Varicose Veins Treatment Training",
+                "description": ("Professional Varicose Veins Treatment Training for doctors with "
+                                "five theoretical modules, an online course option, hands-on experience "
+                                "and personalized training."),
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Bankers Vascular Centre",
+                    "url": "https://bankersvascular.com",
+                },
+                "offers": {
+                    "@type": "Offer",
+                    "price": "200000",
+                    "priceCurrency": "INR",
+                    "description": "Published programme fee starting from INR 200000",
+                },
+            },
+        ],
+    }
+    tag = '  <script type="application/ld+json">%s</script>\n</head>' % json.dumps(
+        graph, ensure_ascii=False)
+    return html.replace("</head>", tag, 1)
+
+
 def build_shells(pages, cms, binder, assets):
     written = []
     for page in pages:
         extra = CFG.EXTRA_SHELL_PAGES.get(page, {})
         source = extra.get("source", page)
-        html = prepare_shell(read(os.path.join(SRC, source)), cms, binder, page)
+        source_html = read(os.path.join(SRC, source))
+        if page == "training.html":
+            source_html = customise_training(source_html)
+        html = prepare_shell(source_html, cms, binder, page)
         if page in {
                 "book-appointment.html",
                 "book-appointment-ahmedabad.html",
@@ -1758,6 +1833,8 @@ def build_shells(pages, cms, binder, assets):
                 html = add_page_schema(html, url)
                 if page == "nanofat-for-joint-pain.html":
                     html = nanofat.add_schema(html, CFG.SITE_URL)
+                if page == "training.html":
+                    html = add_training_schema(html)
             write(out_rel, html)
             written.append((out_rel, url, page not in CFG.NOINDEX_PAGES))
             continue
