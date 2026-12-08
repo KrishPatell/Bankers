@@ -1197,10 +1197,20 @@ def add_bankers_notes_nav(html, current=False):
     return re.sub(pattern, r'\1\n                ' + link, html, count=1)
 
 
-def add_youtube_footer_link(html):
-    """Keep the existing footer YouTube link without adding a header item."""
-    if re.search(r'<a href="/youtube" class="footer-link-two w-inline-block">', html):
+def add_youtube_nav(html, current=False):
+    """Add the YouTube page to the shared header and footer when absent."""
+    if re.search(r'href="/youtube"[^>]*>\s*YouTube\s*</a>', html):
         return html
+    current_attr = ' aria-current="page"' if current else ''
+    current_class = ' w--current' if current else ''
+    nav_link = ('<li class="nav-list-item position-relative">\n'
+                '                  <div class="nav-line"></div>\n'
+                '                  <a href="/youtube"%s class="nav-link text-block-8%s">YouTube</a>\n'
+                '                </li>') % (current_attr, current_class)
+    nav_pattern = (r'(<li class="nav-list-item position-relative">\s*'
+                   r'<div class="nav-line"></div>\s*'
+                   r'<a href="/(?:bankers-notes|blog)"[^>]*>[^<]+</a>\s*</li>)')
+    html = re.sub(nav_pattern, r'\1\n                ' + nav_link, html, count=1, flags=re.S)
     footer_link = ('<a href="/youtube" class="footer-link-two w-inline-block">'
                    '<div class="w-embed"><span aria-hidden="true">›</span></div>'
                    '<div>YouTube</div></a>')
@@ -1234,9 +1244,9 @@ def customise_bng_con_2026(html):
     html = html.replace("BnG conference December 2025", "BnG Conference 2026 — Details &amp; Registration")
     html = html.replace(
         "Complimentary free treatment for obesity &amp; hair fall for first 5 doctors ( one question should be asked during live talked to become eligible for free treatment)<br>",
-        "Date: 27 December 2026 | Time: 9:00 AM to 5:00 PM.<br>Speakers and agenda: To Be Announced.<br>")
-    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 am to 5 pm")
-    html = html.replace("Free but compulsory.", "Coming Soon")
+        "Conference: BnG Con 2026 – Virtual Conference.<br>Theme: Providing Non-Surgical Treatment for Complex Medical Conditions.<br>Date: Sunday, 27th December 2026 | Time: 9 AM onwards.<br>Venue: Online – Facebook &amp; YouTube Live.<br>Registration: Free but compulsory.<br>WhatsApp registration: 9909903449 or 9909908428. Send the message “BnGcon 2026”.<br>Registered participants will receive the YouTube and Facebook Live links.<br>")
+    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 am onwards")
+    html = html.replace("Free but compulsory.", "Free but compulsory.")
     html = html.replace('href="documents/brochure.pdf"', 'href="#" aria-disabled="true"', 1)
     html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
                         'href="#" aria-disabled="true"')
@@ -1267,12 +1277,41 @@ def customise_bng_con_2026(html):
       <section class="conference-editorial-section" aria-labelledby="conference-about-heading">
         <div class="conference-section-inner">
           <p class="conference-eyebrow">ABOUT BnG CONFERENCE 2026</p>
-          <h2 id="conference-about-heading">Beyond Surgery. Beyond Boundaries.</h2>
+          <h2 id="conference-about-heading">Providing Non-Surgical Treatment for Complex Medical Conditions</h2>
           <div class="conference-about-copy">
-            <p>Bankers Vascular Centre proudly presents BnG Conference 2026, continuing its annual tradition of medical education, innovation and knowledge sharing.</p>
+            <p>Bankers Vascular Centre proudly presents <strong>BnG Con 2026 – Virtual Conference</strong>, continuing its annual tradition of medical education, innovation and knowledge sharing.</p>
             <p>BnG Conference brings together medical expertise, scientific discussions, clinical experiences and advancements in interventional radiology and minimally invasive healthcare.</p>
-            <p>Following the success of our previous annual conferences, BnG Conference 2026 continues our commitment to spreading medical knowledge and creating awareness through an accessible global virtual platform.</p>
-            <p>Join us live on Facebook and YouTube from anywhere in the world.</p>
+            <p>The conference has an international viewership across more than 28 countries. Registered participants will receive the YouTube and Facebook Live links.</p>
+            <p>Join us online on <strong>Sunday, 27th December 2026</strong>, from <strong>9 AM onwards</strong>. Registration is free but compulsory.</p>
+          </div>
+          <div class="conference-registration-strip" aria-label="Conference registration details">
+            <strong>WhatsApp registration:</strong> Send “BnGcon 2026” to
+            <a href="https://api.whatsapp.com/send/?phone=%2B919909903449&amp;text=BnGcon%202026&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">9909903449</a>
+            or
+            <a href="https://api.whatsapp.com/send/?phone=%2B919909908428&amp;text=BnGcon%202026&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">9909908428</a>.
+            You can also use the existing registration form below.
+          </div>
+          <div class="conference-registration-qrs" aria-label="Conference registration QR codes">
+            <article class="conference-qr-card">
+              <div class="conference-qr-icon conference-qr-icon--whatsapp" aria-hidden="true">W</div>
+              <div>
+                <p class="conference-qr-label">Quick registration</p>
+                <h3>Register on WhatsApp</h3>
+              </div>
+              <img src="images/bng-con-2026-whatsapp-qr.png" width="220" height="220" loading="lazy" alt="Scan this QR code to register for BnG Conference 2026 on WhatsApp with the message BnGcon 2026">
+              <p>Scan to open WhatsApp with the registration message ready.</p>
+              <a href="https://wa.me/919909903449?text=BnGcon%202026" target="_blank" rel="noopener">Open WhatsApp registration</a>
+            </article>
+            <article class="conference-qr-card">
+              <div class="conference-qr-icon conference-qr-icon--form" aria-hidden="true">✓</div>
+              <div>
+                <p class="conference-qr-label">Online registration</p>
+                <h3>Registration form</h3>
+              </div>
+              <img src="images/bng-con-2026-registration-qr.png" width="220" height="220" loading="lazy" alt="Scan this QR code to open the BnG Conference 2026 registration form">
+              <p>Scan to open the registration form on this page.</p>
+              <a href="/bng-con-2026#contact">Open registration form</a>
+            </article>
           </div>
           <div class="conference-highlights" aria-labelledby="conference-highlights-heading">
             <div>
@@ -1287,8 +1326,91 @@ def customise_bng_con_2026(html):
               <li>Minimally Invasive Treatment Awareness</li>
               <li>Clinical Insights</li>
               <li>Facebook &amp; YouTube Live Streaming</li>
+              <li>Viewership across more than 28 countries</li>
             </ul>
           </div>
+        </div>
+      </section>
+      <section class="conference-chairman-section" aria-labelledby="conference-chairman-heading">
+        <div class="conference-section-inner conference-chairman-inner">
+          <p class="conference-eyebrow">CHAIRMAN’S MESSAGE</p>
+          <h2 id="conference-chairman-heading">Chairman’s Message</h2>
+          <div class="conference-chairman-copy">
+            <p>Hello everyone,</p>
+            <p>As we approach the end of 2026, we reflect on an extraordinary year for Bankers Vascular Centre. At Bankers Vascular Centre, we have always taken the lead in introducing advanced non-surgical treatments for the benefit of our patients. Sometimes, we are the first to introduce a treatment at the national level, such as Japanese treatment approaches for genicular artery embolization, or at the state level, such as VenaSeal glue treatment for varicose veins. This process has continued for 26 years, giving us unique first-hand experience with these treatments.</p>
+            <p>Whenever we have taken the lead in initiating an advanced treatment, we have had different experiences in terms of results. Results always vary from patient to patient. When we started genicular artery embolization for knee pain in 2020, we had data from the Japanese population and their patient-selection criteria. The same approach does not necessarily work in India. Our strong feedback system helped us meet this challenge and achieve better results using Indian patient data. The disease and treatment may be the same, but results can vary from patient to patient; as doctors, we understand this. But do you know that a failed treatment can teach you more than a successful treatment if you try to find out why it failed? That is what makes an experienced doctor. I believe:</p>
+            <blockquote>“Experience is what you got when you didn’t get what you wanted”</blockquote>
+            <h3>Foot Clinic</h3>
+            <p>This year, we are starting a Foot Clinic at Bankers Vascular Hospital. Many patients suffer from multiple foot problems. Plantar fasciitis and diabetic neuropathy are well-known foot problems, but the spectrum of foot diseases is very large. Not a single hospital treats all of them under one roof. At Bankers Vascular Centre, we are going to offer solutions for foot problems under one roof with a dedicated team of doctors.</p>
+            <h3>NanoFat for Knee Osteoarthritis</h3>
+            <p>At Bankers, we have started treatment with NanoFat for knee osteoarthritis. We have completed a couple of cases involving meniscal tears and cartilage loss. The results are promising, and we will discuss this at our conference.</p>
+            <h3>Nerve Entrapment</h3>
+            <p>Our results in nerve-entrapment pain have also been very promising. Positive results in carpal tunnel syndrome have convinced me that surgery may not be necessary for every appropriately selected patient. At Bankers, we have treated many cases of unexplained pain in different regions of the body caused by nerve entrapment, with good results. Hydrodissection can provide good results in selected nerve-entrapment cases.</p>
+            <h3>Northern Lights Experience</h3>
+            <p>This year, Dr. Banker explored the Northern Lights in Norway. Chasing the Northern Lights in this Scandinavian country was amazing. An important question is how to plan such a tour by yourself. Dr. Banker will share his experience of how to chase the Northern Lights.</p>
+            <p>We share our experience in our annual conference, BnG Con 2026. Whatever we have learned from our failures and how we have improved ourselves, we will discuss with you at this conference. This is not only an academic talk but also a great feast of non-academic topics. Do join us at BnG Con 2026.</p>
+          </div>
+          <div class="conference-chairman-signatures">
+            <figure><img src="images/doctor-card-mohal-banker.png" loading="lazy" alt="Dr. Mohal Banker"><figcaption>Dr. Mohal Banker</figcaption></figure>
+            <figure><img src="images/doctor-card-rozil-gandhi.png" loading="lazy" alt="Dr. Rozil Gandhi"><figcaption>Dr. Rozil Gandhi</figcaption></figure>
+          </div>
+        </div>
+      </section>
+      <section class="conference-programme-section" aria-labelledby="conference-programme-heading">
+        <div class="conference-section-inner">
+          <p class="conference-eyebrow">SCIENTIFIC PROGRAMME</p>
+          <h2 id="conference-programme-heading">Scientific Programme</h2>
+          <div class="conference-table-wrap">
+            <table class="conference-programme-table">
+              <thead><tr><th scope="col">Sr. No.</th><th scope="col">Session Time</th><th scope="col">Scientific Topic</th><th scope="col">Speaker Name</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>09:00–09:30 AM</td><td>Varicose veins treatment with glue</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>2</td><td>09:30–09:45 AM</td><td>Knee pain treatment – G.A.E., Nanofat and regenerative treatment like PRP</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>3</td><td>09:45–10:00 AM</td><td>Are you suffering from meniscal tear? With Nanofat + PRP treatment, no one needs meniscal repair surgery</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>4</td><td>10:00–10:15 AM</td><td>Bleeding piles—don’t worry. Hemorrhoidal artery embolization (H.A.E.) will solve your problem non-surgically.</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>5</td><td>10:15–10:30 AM</td><td>Breast fibroadenoma—V.A.B. technique</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>6</td><td>10:30–10:40 AM</td><td>Prostatic artery embolization—non-surgical way to treat prostate and chronic prostatitis</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>7</td><td>To Be Announced</td><td>Persistent arm or leg swelling? Heaviness and tightness that won’t go away? Discover treatment options for lymphedema</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>8</td><td>10:40–10:50 AM</td><td>Corns and plantar warts troubling you? Bandages failed? Discover non-surgical treatment options!</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>9</td><td>10:50–11:00 AM</td><td>Tired of tingling, burning and numbness? It’s time to treat peripheral neuropathy</td><td>Dr. Pratiksha Patoliya</td></tr>
+                <tr><td>10</td><td>11:00–11:10 AM</td><td>Ganglion cyst keeps coming back? Discover non-surgical treatment options</td><td>Dr. Payal Vadlani</td></tr>
+                <tr><td>11</td><td>11:10–11:20 AM</td><td>Can Morton’s neuroma be treated without surgery? Find out!</td><td>Dr. Disha Vadlani</td></tr>
+                <tr><td>12</td><td>11:20–11:30 AM</td><td>That painful bump behind your heel won’t go away? Know your treatment options</td><td>Dr. Tensi Treviedi</td></tr>
+                <tr><td>13</td><td>11:30–11:40 AM</td><td>Big toe deformity and painful bump? Don’t ignore it! Discover non-surgical treatment options for bunions!</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>14</td><td>11:40–11:50 AM</td><td>Twisted your ankle? Pain, swelling and difficulty walking: discover non-surgical treatment options for ankle sprain and strain</td><td>Dr. Payal Vadlani</td></tr>
+                <tr><td>15</td><td>11:50 AM–12:00 PM</td><td>Painful bent toes? Don’t ignore this foot deformity</td><td>Dr. Disha Barmeda</td></tr>
+                <tr><td>16</td><td>12:00–12:15 PM</td><td>Stiff and painful big toe? Difficulty walking or bending your toe? Discover non-surgical treatment options for hallux rigidus</td><td>Dr. Tensi Trevidi</td></tr>
+                <tr><td>17</td><td>To Be Announced</td><td>Can flat feet be managed without surgery? Find out</td><td>Dr. Pratiksha Patoliya</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="conference-treatments-section" aria-labelledby="conference-treatments-heading">
+        <div class="conference-section-inner">
+          <p class="conference-eyebrow">NON-SURGICAL TREATMENTS</p>
+          <h2 id="conference-treatments-heading">Non-Surgical Treatments Offered at Bankers Vascular Centre</h2>
+          <div class="conference-treatment-grid">
+            <article><h3>Varicose Veins</h3><p>VenaSeal Glue</p></article>
+            <article><h3>Knee Osteoarthritis</h3><p>Genicular Artery Embolization, PRP and Prolotherapy</p></article>
+            <article><h3>Meniscal Tear</h3><p>NanoFat + PRP</p></article>
+            <article><h3>Piles</h3><p>Hemorrhoidal Artery Embolization</p></article>
+            <article><h3>BPH and Chronic Prostatitis</h3><p>Prostatic Artery Embolization</p></article>
+            <article><h3>Plantar Fasciitis and Achilles Tendinopathy</h3><p>Heel Pain Embolization</p></article>
+            <article><h3>Carpal Tunnel Syndrome</h3><p>Hydrodissection of the Median Nerve</p></article>
+            <article><h3>Frozen Shoulder</h3><p>Frozen Shoulder Embolization</p></article>
+            <article><h3>Breast Fibroadenoma</h3><p>V.A.B. Technique (Vacuum-Assisted Breast Lesion Aspiration)</p></article>
+            <article><h3>Foot Clinic</h3><p>Comprehensive Foot Care</p></article>
+            <article><h3>Lymphedema and Wound Care</h3><p>Dedicated evaluation and care</p></article>
+          </div>
+          <p class="conference-medical-note"><strong>Medical review note:</strong> Treatment suitability, availability and outcomes depend on individual clinical assessment. Emerging or procedure-specific claims require medical approval before publication.</p>
+        </div>
+      </section>
+      <section class="conference-quiz-section" aria-labelledby="conference-quiz-heading">
+        <div class="conference-section-inner conference-quiz-card">
+          <p class="conference-eyebrow">CONFERENCE QUIZ</p>
+          <h2 id="conference-quiz-heading">Learn, participate and win</h2>
+          <p>Participants may have an opportunity to win free treatment for varicose veins or knee pain if they win the conference quiz, subject to approved contest terms, clinical assessment and medical eligibility.</p>
         </div>
       </section>
       <section class="conference-legacy-section" id="conference-legacy" aria-labelledby="conference-legacy-heading">
@@ -1346,7 +1468,6 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-hero-details a { color: var(--conference-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .conference-2026-page .conference-video-placeholder { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; min-height: 280px; aspect-ratio: 16 / 9; margin: 0 auto !important; padding: 32px; border: 1px solid #b8d9dd; border-radius: 18px; background: linear-gradient(135deg, #e8f5f5, #f8fbfb); color: #365d6c; text-align: center; font-size: clamp(18px, 3vw, 28px); font-weight: 700; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
   /* Keep the supplied conference artwork independent from Webflow embed sizing. */
-  /* Keep the supplied conference artwork independent from Webflow embed sizing. */
   .conference-2026-page .conference-video-poster { position: relative; display: block; height: auto !important; min-height: 0; aspect-ratio: auto !important; overflow: hidden; padding: 0; line-height: 0; background: #e8f5f5; }
   .conference-2026-page .conference-video-poster img { position: relative; inset: auto; display: block; width: 100% !important; height: auto !important; max-width: none; max-height: none; object-fit: contain; opacity: 1; }
   .conference-2026-page .conference-video-socials { display: flex; align-items: flex-start; justify-content: center; gap: 22px; margin: 22px auto 0; }
@@ -1380,15 +1501,72 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-status-inner { max-width: 760px; }
   .conference-2026-page .conference-status-inner p:not(.conference-eyebrow):not(.conference-status-label) { color: #49616c; font-size: 17px; line-height: 1.65; }
   .conference-2026-page .conference-status-label { display: inline-block; margin: 8px 0 0; padding: 12px 20px; border-radius: 999px; background: #eaf4f5; color: var(--conference-teal); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .conference-2026-page .conference-registration-strip { margin: 34px 0 46px; padding: 18px 22px; border-left: 4px solid var(--conference-teal); background: #eef7f7; color: #36515d; font-size: 16px; line-height: 1.7; }
+  .conference-2026-page .conference-registration-strip a { color: var(--conference-teal); font-weight: 800; text-decoration: underline; }
+  .conference-2026-page .conference-registration-qrs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 760px; margin: 0 auto 54px; }
+  .conference-2026-page .conference-qr-card { position: relative; display: grid; justify-items: center; gap: 10px; padding: 28px 24px 24px; border: 1px solid #d7e8e9; border-radius: 22px; background: linear-gradient(145deg, #fff, #f4fbfb); box-shadow: 0 15px 34px rgba(16, 40, 61, .11); text-align: center; }
+  .conference-2026-page .conference-qr-card::before { position: absolute; top: 0; right: 28px; left: 28px; height: 4px; border-radius: 0 0 8px 8px; background: linear-gradient(90deg, var(--conference-teal), var(--conference-red)); content: ""; }
+  .conference-2026-page .conference-qr-icon { display: inline-flex; width: 42px; height: 42px; align-items: center; justify-content: center; border-radius: 50%; color: #fff; font-family: Arial, sans-serif; font-size: 23px; font-weight: 800; }
+  .conference-2026-page .conference-qr-icon--whatsapp { background: #20bd67; }
+  .conference-2026-page .conference-qr-icon--form { background: var(--conference-teal); }
+  .conference-2026-page .conference-qr-label { margin: 0 0 3px; color: var(--conference-red); font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+  .conference-2026-page .conference-qr-card h3 { margin: 0; color: var(--conference-navy); font-size: 23px; line-height: 1.2; }
+  .conference-2026-page .conference-qr-card img { display: block; width: 188px; height: 188px; padding: 10px; border: 1px solid #e1eeee; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(16, 40, 61, .08); image-rendering: pixelated; }
+  .conference-2026-page .conference-qr-card p:not(.conference-qr-label) { max-width: 270px; margin: 0; color: #49616c; font-size: 14px; line-height: 1.5; }
+  .conference-2026-page .conference-qr-card > a { color: var(--conference-teal); font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-programme-section, .conference-2026-page .conference-treatments-section, .conference-2026-page .conference-quiz-section { padding: 82px 24px; background: #f7fbfb; }
+  .conference-2026-page .conference-chairman-section { background: #fff; }
+  .conference-2026-page .conference-chairman-inner { max-width: 920px; }
+  .conference-2026-page .conference-chairman-copy { color: #36515d; font-size: 17px; line-height: 1.75; }
+  .conference-2026-page .conference-chairman-copy p { margin: 0 0 20px; }
+  .conference-2026-page .conference-chairman-copy h3 { margin: 34px 0 10px; color: var(--conference-teal); font-size: 25px; line-height: 1.2; }
+  .conference-2026-page .conference-chairman-copy blockquote { margin: 30px 0 36px; padding: 20px 24px; border-left: 4px solid var(--conference-red); background: #f9eeee; color: var(--conference-navy); font-size: clamp(20px, 3vw, 30px); font-style: italic; font-weight: 700; line-height: 1.35; }
+  .conference-2026-page .conference-chairman-signatures { display: flex; flex-wrap: wrap; gap: 30px; margin-top: 36px; }
+  .conference-2026-page .conference-chairman-signatures figure { width: 190px; margin: 0; text-align: center; }
+  .conference-2026-page .conference-chairman-signatures img { display: block; width: 150px; height: 150px; margin: 0 auto 12px; border-radius: 16px; background: linear-gradient(135deg, #b7bdc9, #626b82); object-fit: contain; }
+  .conference-2026-page .conference-chairman-signatures figcaption { color: var(--conference-navy); font-weight: 800; }
+  .conference-2026-page .conference-programme-section { background: linear-gradient(180deg, #edf7f7 0%, #f7fbfb 100%); }
+  .conference-2026-page .conference-programme-section .conference-section-inner { padding: 34px 34px 38px; border: 1px solid #c9e1e3; border-radius: 28px; background: rgba(255, 255, 255, .86); box-shadow: 0 18px 42px rgba(16, 40, 61, .09); }
+  .conference-2026-page .conference-programme-section .conference-eyebrow { display: inline-flex; align-items: center; gap: 12px; }
+  .conference-2026-page .conference-programme-section .conference-eyebrow::after { display: inline-block; width: 52px; height: 2px; background: var(--conference-red); content: ""; }
+  .conference-2026-page .conference-programme-section h2 { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; }
+  .conference-2026-page .conference-programme-section h2::after { display: inline-block; width: 64px; height: 8px; border-radius: 99px; background: var(--conference-teal); content: ""; }
+  .conference-2026-page .conference-table-wrap { overflow-x: auto; border: 2px solid var(--conference-teal); border-radius: 18px; background: #fff; box-shadow: 0 12px 28px rgba(16, 40, 61, .10); }
+  .conference-2026-page .conference-programme-table { width: 100%; min-width: 820px; border-collapse: collapse; color: #36515d; font-size: 15px; line-height: 1.45; }
+  .conference-2026-page .conference-programme-table th { padding: 15px 14px; background: var(--conference-navy); color: #fff; font-size: 14px; text-align: left; }
+  .conference-2026-page .conference-programme-table td { padding: 14px; border-top: 1px solid #e1eded; vertical-align: top; transition: background .2s ease; }
+  .conference-2026-page .conference-programme-table tbody tr:nth-child(even) { background: #f4fafa; }
+  .conference-2026-page .conference-programme-table tbody tr:hover td { background: #e5f4f4; }
+  .conference-2026-page .conference-programme-table td:first-child { width: 58px; color: var(--conference-teal); font-weight: 800; }
+  .conference-2026-page .conference-programme-table td:nth-child(2) { width: 145px; white-space: nowrap; color: var(--conference-teal); font-weight: 800; }
+  .conference-2026-page .conference-programme-table td:last-child { width: 190px; color: var(--conference-navy); font-weight: 800; }
+  .conference-2026-page .conference-treatment-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .conference-2026-page .conference-treatment-grid article { padding: 22px; border: 1px solid #d5e5e7; border-radius: 16px; background: #fff; box-shadow: 0 8px 20px rgba(16, 40, 61, .06); }
+  .conference-2026-page .conference-treatment-grid h3 { margin: 0 0 8px; color: var(--conference-navy); font-size: 20px; line-height: 1.25; }
+  .conference-2026-page .conference-treatment-grid p { margin: 0; color: #49616c; line-height: 1.55; }
+  .conference-2026-page .conference-medical-note { margin: 28px 0 0; padding: 16px 18px; border: 1px solid #ead6a6; border-radius: 12px; background: #fff9e9; color: #6b5520; font-size: 14px; line-height: 1.6; }
+  .conference-2026-page .conference-quiz-section { background: #fff; }
+  .conference-2026-page .conference-quiz-card { padding: 38px 44px; border-radius: 22px; background: linear-gradient(135deg, var(--conference-navy), #0b5367); color: #fff; }
+  .conference-2026-page .conference-quiz-card h2 { color: #fff; }
+  .conference-2026-page .conference-quiz-card p:not(.conference-eyebrow) { max-width: 760px; margin: 0; color: #e5f4f5; font-size: 17px; line-height: 1.7; }
   @media screen and (max-width: 767px) {
     .conference-2026-page .conference-hero-details { font-size: 15px; }
     .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
     .conference-2026-page .conference-video-socials { gap: 14px; }
     .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
+    .conference-2026-page .conference-registration-qrs { grid-template-columns: 1fr; max-width: 330px; }
     .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 64px 18px; }
     .conference-2026-page .conference-about-copy, .conference-2026-page .conference-highlights, .conference-2026-page .conference-legacy-grid { grid-template-columns: 1fr; }
     .conference-2026-page .conference-highlights { gap: 28px; padding: 28px 22px; border-radius: 18px; }
     .conference-2026-page .conference-highlight-list { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-programme-section, .conference-2026-page .conference-treatments-section, .conference-2026-page .conference-quiz-section { padding: 64px 18px; }
+    .conference-2026-page .conference-chairman-copy { font-size: 16px; }
+    .conference-2026-page .conference-chairman-signatures { justify-content: center; }
+    .conference-2026-page .conference-programme-section .conference-section-inner { padding: 24px 14px 28px; border-radius: 20px; }
+    .conference-2026-page .conference-programme-section h2 { display: block; }
+    .conference-2026-page .conference-programme-section h2::after { display: block; margin-top: 14px; }
+    .conference-2026-page .conference-treatment-grid { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-quiz-card { padding: 28px 22px; border-radius: 18px; }
   }
 </style>
 '''
@@ -1566,240 +1744,12 @@ def customise_bankers_notes(html, cms):
     return html
 
 
-def customise_booking_page(html):
-    """Compose the compact public appointment page from the shared shell.
-
-    The contact page remains the source of truth for the Webflow header,
-    footer, form classes and submission markup. This page only keeps those
-    shared pieces and adds the focused booking hero/card required by Google
-    Business Profile visitors.
-    """
-    header_block = W.block_by_class(html, "navbar-two")
-    footer_block = W.block_by_class(html, "footer-two")
-    form_block = W.block_by_class(html, "appointment-form-block")
-    if not header_block or not footer_block or not form_block:
-        warn("booking page could not isolate shared header, footer, or form")
-        return html
-
-    header = html[header_block[0]:header_block[1]]
-    footer = html[footer_block[0]:footer_block[1]]
-    form = html[form_block[0]:form_block[1]]
-
-    # Keep the familiar form card styling while making the dedicated page
-    # shorter and clearer than the full Contact Us page.
-    form = re.sub(
-        r'<p class="appointment-form-kicker">.*?</p>',
-        '', form, count=1, flags=re.S)
-    form = re.sub(
-        r'<h2 class="appointment-form-heading">.*?</h2>',
-        '<h2 class="booking-form-card-title">Appointment details</h2>',
-        form, count=1, flags=re.S)
-    form = re.sub(
-        r'<p class="appointment-form-intro">.*?</p>',
-        '<p class="booking-form-card-intro">Share a few details and our hospital team will contact you to confirm the appointment.</p>',
-        form, count=1, flags=re.S)
-
-    # The dedicated GBP form only exposes the two primary branches plus a
-    # safe fallback. The full contact form continues to use the configurable
-    # city list for broader OPD enquiries.
-    form = re.sub(
-        r'(<form\b[^>]*data-appointment-form="true")',
-        r'\1 data-appointment-scope="primary" '
-        r'data-appointment-city-scope="Ahmedabad|Vadodara|Other City"',
-        form, count=1)
-    form = re.sub(
-        r'(<select\b[^>]*data-appointment-city[^>]*>).*?</select>',
-        r'\1<option value="" selected disabled>Select your city</option>'
-        '<option value="Ahmedabad">Ahmedabad</option>'
-        '<option value="Vadodara">Vadodara</option>'
-        '<option value="Other City">Other City</option></select>',
-        form, count=1, flags=re.S)
-
-    # Add an accessible city-name field for the Other City branch. It remains
-    # hidden until the visitor selects that option, and the client/server both
-    # validate it before sending the request.
-    if "data-appointment-other-city" not in form:
-        city_field = re.search(
-            r'<label class="appointment-field-wrap"><span>Select City.*?</label>',
-            form, flags=re.S)
-        if city_field:
-            other_city = (
-                '<label class="appointment-field-wrap appointment-other-city-wrap" '
-                'data-other-city-wrap hidden><span>City Name <b aria-hidden="true">*</b></span>'
-                '<input class="input-field contact" maxlength="100" name="Other-City" '
-                'data-name="Other City" data-appointment-other-city '
-                'placeholder="Enter your city name" autocomplete="address-level2" type="text"></label>'
-            )
-            form = form[:city_field.end()] + other_city + form[city_field.end():]
-
-    # A datalist provides a native, keyboard-friendly searchable condition
-    # picker without introducing a third-party widget or network dependency.
-    disease_label = re.search(
-        r'<label class="appointment-field-wrap"><span>Select Disease.*?</label>',
-        form, flags=re.S)
-    if disease_label:
-        searchable_disease = (
-            '<label class="appointment-field-wrap"><span>Select Disease / Condition '
-            '<b aria-hidden="true">*</b></span>'
-            '<input class="input-field contact appointment-search-input" name="Disease" '
-            'data-name="Select Disease / Condition" data-appointment-disease '
-            'list="appointment-disease-options" placeholder="Search or select a condition" '
-            'autocomplete="off" required>'
-            '<datalist id="appointment-disease-options">'
-            '<option value="Knee Pain"><option value="Varicose Veins">'
-            '<option value="Prostate Enlargement"><option value="Piles">'
-            '<option value="Breast Fibroadenoma"><option value="Heel Pain">'
-            '<option value="Frozen Shoulder"><option value="Hair Fall">'
-            '<option value="Obesity"><option value="Lymphedema">'
-            '<option value="Tennis Elbow / Golfer’s Elbow">'
-            '<option value="Vascular Malformation"><option value="Carpal Tunnel Syndrome">'
-            '<option value="Other Health Condition"></datalist></label>'
-        )
-        form = form[:disease_label.start()] + searchable_disease + form[disease_label.end():]
-
-    form = re.sub(
-        r'<button type="submit"([^>]*appointment-submit-button[^>]*)>.*?</button>',
-        r'<button type="submit"\1><span>Book Appointment</span>'
-        '<span class="booking-button-icon" aria-hidden="true">'
-        '<svg viewBox="0 0 24 24" focusable="false"><path d="M7 3v3m10-3v3M4.5 9.5h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 9 2 2 4-4"/></svg>'
-        '</span></button>', form, count=1, flags=re.S)
-
-    done_block = W.block_by_class(form, "w-form-done")
-    if done_block:
-        success = (
-            '<div class="success-message-2 w-form-done">'
-            '<div class="booking-success-title">Appointment Request Submitted Successfully!</div>'
-            '<p>Thank you! Your appointment request has been received. Our hospital team will contact you shortly to confirm your appointment.</p>'
-            '</div>'
-        )
-        form = form[:done_block[0]] + success + form[done_block[1]:]
-
-    contact_strip = (
-        '<div class="booking-contact-strip" aria-label="Appointment phone numbers">'
-        '<span>Our hospital team will contact you to confirm your appointment.</span>'
-        '<span class="booking-contact-numbers">'
-        '<a href="tel:+919909908428">+91 99099 08428</a>'
-        '<span aria-hidden="true">|</span>'
-        '<a href="tel:+919909903449">+91 99099 03449</a>'
-        '</span></div>'
-    )
-    form = form.replace('</form>', contact_strip + '</form>', 1)
-
-    hero = '''<section class="booking-page-hero" aria-labelledby="booking-page-title">
-      <div class="booking-page-hero-icon" aria-hidden="true">
-        <svg viewBox="0 0 48 48" focusable="false"><path d="M14 7v7m20-7v7M9 19h30M12 11h24a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Zm7 17 5 5 9-10"/></svg>
-      </div>
-      <p class="booking-page-eyebrow">Bankers Vascular Hospital</p>
-      <h1 id="booking-page-title">Book Your Appointment</h1>
-      <p class="booking-page-gujarati" lang="gu">તમારી અપોઇન્ટમેન્ટ બુક કરો</p>
-    </section>'''
-
-    head_end = html.lower().find('</head>')
-    body_end = html.lower().rfind('</body>')
-    script_start = html.rfind('<script src="https://d3e54')
-    if head_end < 0 or body_end < 0 or script_start < 0:
-        warn("booking page could not isolate document head or scripts")
-        return html
-    head = html[:head_end + len('</head>')]
-    scripts = html[script_start:body_end]
-    body = (
-        '<body class="body-2 booking-page">'
-        '<main class="page-wrapper booking-page-wrapper">'
-        '<main class="main-wrapper">' + header + hero +
-        '<section class="booking-page-main" aria-label="Appointment booking">'
-        '<div class="booking-page-container">' + form + '</div></section>'
-        '</main>' + footer + '</main>' + scripts + '</body></html>'
-    )
-    return head + body
-
-
-def customise_training(html):
-    """Replace the exported training body with the doctor-focused page copy.
-
-    The exported shared header, standard Training banner, footer and existing
-    floating contact widget remain sourced from the Webflow export. The page
-    body lives in a small source partial so the long medical-education layout
-    stays readable and can only affect /training.
-    """
-    fragment = read(os.path.join(SRC, "training-content.partial"))
-    chat = W.block_by_class(html, "div-block-32")
-    chat_markup = html[chat[0]:chat[1]] if chat else ""
-    hero = W.block_by_class(html, "training-hero-compact")
-    hero_markup = html[hero[0]:hero[1]] if hero else ""
-    if chat_markup and hero_markup:
-        hero_markup = hero_markup.replace(chat_markup, "")
-    fragment = fragment.replace("<!-- TRAINING_FLOATING_CHAT -->", chat_markup)
-    html = html.replace("<body>", '<body class="training-page-body">', 1)
-    return re.sub(
-        r'<main\b[^>]*class="main-wrapper"[^>]*>.*?</main>',
-        lambda _match: '<main class="main-wrapper">\n%s\n%s\n    </main>' % (hero_markup, fragment),
-        html, count=1, flags=re.S | re.I)
-
-
-def add_training_schema(html):
-    """Add only verified Course JSON-LD for the two published programmes."""
-    graph = {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Course",
-                "@id": "https://bankersvascular.com/training#gae-course",
-                "name": "Genicular Artery Embolization (GAE) Training",
-                "description": ("Professional GAE training for doctors with theoretical learning, "
-                                "10+ live training cases and hands-on experience."),
-                "provider": {
-                    "@type": "Organization",
-                    "name": "Bankers Vascular Centre",
-                    "url": "https://bankersvascular.com",
-                },
-                "offers": {
-                    "@type": "Offer",
-                    "price": "400000",
-                    "priceCurrency": "INR",
-                    "description": "Published one-time programme fee",
-                },
-            },
-            {
-                "@type": "Course",
-                "@id": "https://bankersvascular.com/training#varicose-course",
-                "name": "Varicose Veins Treatment Training",
-                "description": ("Professional Varicose Veins Treatment Training for doctors with "
-                                "five theoretical modules, an online course option, hands-on experience "
-                                "and personalized training."),
-                "provider": {
-                    "@type": "Organization",
-                    "name": "Bankers Vascular Centre",
-                    "url": "https://bankersvascular.com",
-                },
-                "offers": {
-                    "@type": "Offer",
-                    "price": "200000",
-                    "priceCurrency": "INR",
-                    "description": "Published programme fee starting from INR 200000",
-                },
-            },
-        ],
-    }
-    tag = '  <script type="application/ld+json">%s</script>\n</head>' % json.dumps(
-        graph, ensure_ascii=False)
-    return html.replace("</head>", tag, 1)
-
-
 def build_shells(pages, cms, binder, assets):
     written = []
     for page in pages:
         extra = CFG.EXTRA_SHELL_PAGES.get(page, {})
         source = extra.get("source", page)
-        source_html = read(os.path.join(SRC, source))
-        if page == "training.html":
-            source_html = customise_training(source_html)
-        html = prepare_shell(source_html, cms, binder, page)
-        if page in {
-                "book-appointment.html",
-                "book-appointment-ahmedabad.html",
-                "book-appointment-vadodara.html",
-        }:
-            html = customise_booking_page(html)
+        html = prepare_shell(read(os.path.join(SRC, source)), cms, binder, page)
         if page == "nanofat-for-joint-pain.html":
             html = nanofat.customise_shell(html)
             # The standalone form is injected after the shared shell pass, so
@@ -1809,8 +1759,9 @@ def build_shells(pages, cms, binder, assets):
             html = customise_bankers_notes(html, cms)
         if page == "bng-con-2026.html":
             html = customise_bng_con_2026(html)
-        html = add_youtube_footer_link(
+        html = add_youtube_nav(
             add_bankers_notes_nav(html, current=(page == "bankers-notes.html")),
+            current=(page == "youtube.html"),
         )
         html = add_bng_con_2026_nav(html, current=(page == "bng-con-2026.html"))
         out_rel = extra.get("output", CFG.DIRECTORY_PAGES.get(page, page))
@@ -1833,8 +1784,6 @@ def build_shells(pages, cms, binder, assets):
                 html = add_page_schema(html, url)
                 if page == "nanofat-for-joint-pain.html":
                     html = nanofat.add_schema(html, CFG.SITE_URL)
-                if page == "training.html":
-                    html = add_training_schema(html)
             write(out_rel, html)
             written.append((out_rel, url, page not in CFG.NOINDEX_PAGES))
             continue
@@ -1882,7 +1831,7 @@ def build_details(cms, binder, assets):
         key = spec["key"]
         # The nav/junk/link/form work is identical for every item, so do it
         # once per template rather than 282 times.
-        base = add_youtube_footer_link(add_bankers_notes_nav(
+        base = add_youtube_nav(add_bankers_notes_nav(
             prepare_shell(read(os.path.join(SRC, tpl)), cms, binder, tpl)))
         items = cms.published[key]
         for item in items:
@@ -2445,13 +2394,6 @@ def copy_static(assets):
     if os.path.isdir(opt):
         shutil.copytree(opt, os.path.join(DIST, "images", "cms"),
                         dirs_exist_ok=True)
-    # The appointment client reads this existing source-of-truth configuration
-    # at runtime; publish it alongside the generated static assets.
-    appointment_config = os.path.join(SRC, "data", "appointment-config.json")
-    if os.path.isfile(appointment_config):
-        os.makedirs(os.path.join(DIST, "data"), exist_ok=True)
-        shutil.copy2(appointment_config,
-                     os.path.join(DIST, "data", "appointment-config.json"))
     assets.static_report = assets.repair_static_images(DIST)
     # Nothing else is copied in. Cloudflare deploys the generated dist/ assets;
     # package.json and the
@@ -2536,4 +2478,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
