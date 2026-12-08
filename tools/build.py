@@ -1197,20 +1197,10 @@ def add_bankers_notes_nav(html, current=False):
     return re.sub(pattern, r'\1\n                ' + link, html, count=1)
 
 
-def add_youtube_nav(html, current=False):
-    """Add the YouTube page to the shared header and footer when absent."""
-    if re.search(r'href="/youtube"[^>]*>\s*YouTube\s*</a>', html):
+def add_youtube_footer_link(html):
+    """Keep the existing footer YouTube link without adding a header item."""
+    if re.search(r'<a href="/youtube" class="footer-link-two w-inline-block">', html):
         return html
-    current_attr = ' aria-current="page"' if current else ''
-    current_class = ' w--current' if current else ''
-    nav_link = ('<li class="nav-list-item position-relative">\n'
-                '                  <div class="nav-line"></div>\n'
-                '                  <a href="/youtube"%s class="nav-link text-block-8%s">YouTube</a>\n'
-                '                </li>') % (current_attr, current_class)
-    nav_pattern = (r'(<li class="nav-list-item position-relative">\s*'
-                   r'<div class="nav-line"></div>\s*'
-                   r'<a href="/(?:bankers-notes|blog)"[^>]*>[^<]+</a>\s*</li>)')
-    html = re.sub(nav_pattern, r'\1\n                ' + nav_link, html, count=1, flags=re.S)
     footer_link = ('<a href="/youtube" class="footer-link-two w-inline-block">'
                    '<div class="w-embed"><span aria-hidden="true">›</span></div>'
                    '<div>YouTube</div></a>')
@@ -1744,12 +1734,240 @@ def customise_bankers_notes(html, cms):
     return html
 
 
+def customise_booking_page(html):
+    """Compose the compact public appointment page from the shared shell.
+
+    The contact page remains the source of truth for the Webflow header,
+    footer, form classes and submission markup. This page only keeps those
+    shared pieces and adds the focused booking hero/card required by Google
+    Business Profile visitors.
+    """
+    header_block = W.block_by_class(html, "navbar-two")
+    footer_block = W.block_by_class(html, "footer-two")
+    form_block = W.block_by_class(html, "appointment-form-block")
+    if not header_block or not footer_block or not form_block:
+        warn("booking page could not isolate shared header, footer, or form")
+        return html
+
+    header = html[header_block[0]:header_block[1]]
+    footer = html[footer_block[0]:footer_block[1]]
+    form = html[form_block[0]:form_block[1]]
+
+    # Keep the familiar form card styling while making the dedicated page
+    # shorter and clearer than the full Contact Us page.
+    form = re.sub(
+        r'<p class="appointment-form-kicker">.*?</p>',
+        '', form, count=1, flags=re.S)
+    form = re.sub(
+        r'<h2 class="appointment-form-heading">.*?</h2>',
+        '<h2 class="booking-form-card-title">Appointment details</h2>',
+        form, count=1, flags=re.S)
+    form = re.sub(
+        r'<p class="appointment-form-intro">.*?</p>',
+        '<p class="booking-form-card-intro">Share a few details and our hospital team will contact you to confirm the appointment.</p>',
+        form, count=1, flags=re.S)
+
+    # The dedicated GBP form only exposes the two primary branches plus a
+    # safe fallback. The full contact form continues to use the configurable
+    # city list for broader OPD enquiries.
+    form = re.sub(
+        r'(<form\b[^>]*data-appointment-form="true")',
+        r'\1 data-appointment-scope="primary" '
+        r'data-appointment-city-scope="Ahmedabad|Vadodara|Other City"',
+        form, count=1)
+    form = re.sub(
+        r'(<select\b[^>]*data-appointment-city[^>]*>).*?</select>',
+        r'\1<option value="" selected disabled>Select your city</option>'
+        '<option value="Ahmedabad">Ahmedabad</option>'
+        '<option value="Vadodara">Vadodara</option>'
+        '<option value="Other City">Other City</option></select>',
+        form, count=1, flags=re.S)
+
+    # Add an accessible city-name field for the Other City branch. It remains
+    # hidden until the visitor selects that option, and the client/server both
+    # validate it before sending the request.
+    if "data-appointment-other-city" not in form:
+        city_field = re.search(
+            r'<label class="appointment-field-wrap"><span>Select City.*?</label>',
+            form, flags=re.S)
+        if city_field:
+            other_city = (
+                '<label class="appointment-field-wrap appointment-other-city-wrap" '
+                'data-other-city-wrap hidden><span>City Name <b aria-hidden="true">*</b></span>'
+                '<input class="input-field contact" maxlength="100" name="Other-City" '
+                'data-name="Other City" data-appointment-other-city '
+                'placeholder="Enter your city name" autocomplete="address-level2" type="text"></label>'
+            )
+            form = form[:city_field.end()] + other_city + form[city_field.end():]
+
+    # A datalist provides a native, keyboard-friendly searchable condition
+    # picker without introducing a third-party widget or network dependency.
+    disease_label = re.search(
+        r'<label class="appointment-field-wrap"><span>Select Disease.*?</label>',
+        form, flags=re.S)
+    if disease_label:
+        searchable_disease = (
+            '<label class="appointment-field-wrap"><span>Select Disease / Condition '
+            '<b aria-hidden="true">*</b></span>'
+            '<input class="input-field contact appointment-search-input" name="Disease" '
+            'data-name="Select Disease / Condition" data-appointment-disease '
+            'list="appointment-disease-options" placeholder="Search or select a condition" '
+            'autocomplete="off" required>'
+            '<datalist id="appointment-disease-options">'
+            '<option value="Knee Pain"><option value="Varicose Veins">'
+            '<option value="Prostate Enlargement"><option value="Piles">'
+            '<option value="Breast Fibroadenoma"><option value="Heel Pain">'
+            '<option value="Frozen Shoulder"><option value="Hair Fall">'
+            '<option value="Obesity"><option value="Lymphedema">'
+            '<option value="Tennis Elbow / Golfer’s Elbow">'
+            '<option value="Vascular Malformation"><option value="Carpal Tunnel Syndrome">'
+            '<option value="Other Health Condition"></datalist></label>'
+        )
+        form = form[:disease_label.start()] + searchable_disease + form[disease_label.end():]
+
+    form = re.sub(
+        r'<button type="submit"([^>]*appointment-submit-button[^>]*)>.*?</button>',
+        r'<button type="submit"\1><span>Book Appointment</span>'
+        '<span class="booking-button-icon" aria-hidden="true">'
+        '<svg viewBox="0 0 24 24" focusable="false"><path d="M7 3v3m10-3v3M4.5 9.5h15M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm3 9 2 2 4-4"/></svg>'
+        '</span></button>', form, count=1, flags=re.S)
+
+    done_block = W.block_by_class(form, "w-form-done")
+    if done_block:
+        success = (
+            '<div class="success-message-2 w-form-done">'
+            '<div class="booking-success-title">Appointment Request Submitted Successfully!</div>'
+            '<p>Thank you! Your appointment request has been received. Our hospital team will contact you shortly to confirm your appointment.</p>'
+            '</div>'
+        )
+        form = form[:done_block[0]] + success + form[done_block[1]:]
+
+    contact_strip = (
+        '<div class="booking-contact-strip" aria-label="Appointment phone numbers">'
+        '<span>Our hospital team will contact you to confirm your appointment.</span>'
+        '<span class="booking-contact-numbers">'
+        '<a href="tel:+919909908428">+91 99099 08428</a>'
+        '<span aria-hidden="true">|</span>'
+        '<a href="tel:+919909903449">+91 99099 03449</a>'
+        '</span></div>'
+    )
+    form = form.replace('</form>', contact_strip + '</form>', 1)
+
+    hero = '''<section class="booking-page-hero" aria-labelledby="booking-page-title">
+      <div class="booking-page-hero-icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false"><path d="M14 7v7m20-7v7M9 19h30M12 11h24a3 3 0 0 1 3 3v23a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V14a3 3 0 0 1 3-3Zm7 17 5 5 9-10"/></svg>
+      </div>
+      <p class="booking-page-eyebrow">Bankers Vascular Hospital</p>
+      <h1 id="booking-page-title">Book Your Appointment</h1>
+      <p class="booking-page-gujarati" lang="gu">તમારી અપોઇન્ટમેન્ટ બુક કરો</p>
+    </section>'''
+
+    head_end = html.lower().find('</head>')
+    body_end = html.lower().rfind('</body>')
+    script_start = html.rfind('<script src="https://d3e54')
+    if head_end < 0 or body_end < 0 or script_start < 0:
+        warn("booking page could not isolate document head or scripts")
+        return html
+    head = html[:head_end + len('</head>')]
+    scripts = html[script_start:body_end]
+    body = (
+        '<body class="body-2 booking-page">'
+        '<main class="page-wrapper booking-page-wrapper">'
+        '<main class="main-wrapper">' + header + hero +
+        '<section class="booking-page-main" aria-label="Appointment booking">'
+        '<div class="booking-page-container">' + form + '</div></section>'
+        '</main>' + footer + '</main>' + scripts + '</body></html>'
+    )
+    return head + body
+
+
+def customise_training(html):
+    """Replace the exported training body with the doctor-focused page copy.
+
+    The exported shared header, standard Training banner, footer and existing
+    floating contact widget remain sourced from the Webflow export. The page
+    body lives in a small source partial so the long medical-education layout
+    stays readable and can only affect /training.
+    """
+    fragment = read(os.path.join(SRC, "training-content.partial"))
+    chat = W.block_by_class(html, "div-block-32")
+    chat_markup = html[chat[0]:chat[1]] if chat else ""
+    hero = W.block_by_class(html, "training-hero-compact")
+    hero_markup = html[hero[0]:hero[1]] if hero else ""
+    if chat_markup and hero_markup:
+        hero_markup = hero_markup.replace(chat_markup, "")
+    fragment = fragment.replace("<!-- TRAINING_FLOATING_CHAT -->", chat_markup)
+    html = html.replace("<body>", '<body class="training-page-body">', 1)
+    return re.sub(
+        r'<main\b[^>]*class="main-wrapper"[^>]*>.*?</main>',
+        lambda _match: '<main class="main-wrapper">\n%s\n%s\n    </main>' % (hero_markup, fragment),
+        html, count=1, flags=re.S | re.I)
+
+
+def add_training_schema(html):
+    """Add only verified Course JSON-LD for the two published programmes."""
+    graph = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Course",
+                "@id": "https://bankersvascular.com/training#gae-course",
+                "name": "Genicular Artery Embolization (GAE) Training",
+                "description": ("Professional GAE training for doctors with theoretical learning, "
+                                "10+ live training cases and hands-on experience."),
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Bankers Vascular Centre",
+                    "url": "https://bankersvascular.com",
+                },
+                "offers": {
+                    "@type": "Offer",
+                    "price": "400000",
+                    "priceCurrency": "INR",
+                    "description": "Published one-time programme fee",
+                },
+            },
+            {
+                "@type": "Course",
+                "@id": "https://bankersvascular.com/training#varicose-course",
+                "name": "Varicose Veins Treatment Training",
+                "description": ("Professional Varicose Veins Treatment Training for doctors with "
+                                "five theoretical modules, an online course option, hands-on experience "
+                                "and personalized training."),
+                "provider": {
+                    "@type": "Organization",
+                    "name": "Bankers Vascular Centre",
+                    "url": "https://bankersvascular.com",
+                },
+                "offers": {
+                    "@type": "Offer",
+                    "price": "200000",
+                    "priceCurrency": "INR",
+                    "description": "Published programme fee starting from INR 200000",
+                },
+            },
+        ],
+    }
+    tag = '  <script type="application/ld+json">%s</script>\n</head>' % json.dumps(
+        graph, ensure_ascii=False)
+    return html.replace("</head>", tag, 1)
+
+
 def build_shells(pages, cms, binder, assets):
     written = []
     for page in pages:
         extra = CFG.EXTRA_SHELL_PAGES.get(page, {})
         source = extra.get("source", page)
-        html = prepare_shell(read(os.path.join(SRC, source)), cms, binder, page)
+        source_html = read(os.path.join(SRC, source))
+        if page == "training.html":
+            source_html = customise_training(source_html)
+        html = prepare_shell(source_html, cms, binder, page)
+        if page in {
+                "book-appointment.html",
+                "book-appointment-ahmedabad.html",
+                "book-appointment-vadodara.html",
+        }:
+            html = customise_booking_page(html)
         if page == "nanofat-for-joint-pain.html":
             html = nanofat.customise_shell(html)
             # The standalone form is injected after the shared shell pass, so
@@ -1759,9 +1977,8 @@ def build_shells(pages, cms, binder, assets):
             html = customise_bankers_notes(html, cms)
         if page == "bng-con-2026.html":
             html = customise_bng_con_2026(html)
-        html = add_youtube_nav(
+        html = add_youtube_footer_link(
             add_bankers_notes_nav(html, current=(page == "bankers-notes.html")),
-            current=(page == "youtube.html"),
         )
         html = add_bng_con_2026_nav(html, current=(page == "bng-con-2026.html"))
         out_rel = extra.get("output", CFG.DIRECTORY_PAGES.get(page, page))
@@ -1784,6 +2001,8 @@ def build_shells(pages, cms, binder, assets):
                 html = add_page_schema(html, url)
                 if page == "nanofat-for-joint-pain.html":
                     html = nanofat.add_schema(html, CFG.SITE_URL)
+                if page == "training.html":
+                    html = add_training_schema(html)
             write(out_rel, html)
             written.append((out_rel, url, page not in CFG.NOINDEX_PAGES))
             continue
@@ -1831,7 +2050,7 @@ def build_details(cms, binder, assets):
         key = spec["key"]
         # The nav/junk/link/form work is identical for every item, so do it
         # once per template rather than 282 times.
-        base = add_youtube_nav(add_bankers_notes_nav(
+        base = add_youtube_footer_link(add_bankers_notes_nav(
             prepare_shell(read(os.path.join(SRC, tpl)), cms, binder, tpl)))
         items = cms.published[key]
         for item in items:
@@ -2394,6 +2613,13 @@ def copy_static(assets):
     if os.path.isdir(opt):
         shutil.copytree(opt, os.path.join(DIST, "images", "cms"),
                         dirs_exist_ok=True)
+    # The appointment client reads this existing source-of-truth configuration
+    # at runtime; publish it alongside the generated static assets.
+    appointment_config = os.path.join(SRC, "data", "appointment-config.json")
+    if os.path.isfile(appointment_config):
+        os.makedirs(os.path.join(DIST, "data"), exist_ok=True)
+        shutil.copy2(appointment_config,
+                     os.path.join(DIST, "data", "appointment-config.json"))
     assets.static_report = assets.repair_static_images(DIST)
     # Nothing else is copied in. Cloudflare deploys the generated dist/ assets;
     # package.json and the
@@ -2478,3 +2704,4 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
