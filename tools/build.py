@@ -1341,8 +1341,7 @@ def customise_bng_con_2026(html):
             <p>We share our experience in our annual conference, BnG Con 2026. Whatever we have learned from our failures and how we have improved ourselves, we will discuss with you at this conference. This is not only an academic talk but also a great feast of non-academic topics. Do join us at BnG Con 2026.</p>
           </div>
           <div class="conference-chairman-signatures">
-            <figure><img src="images/doctor-card-mohal-banker.png" loading="lazy" alt="Dr. Mohal Banker"><figcaption>Dr. Mohal Banker</figcaption></figure>
-            <figure><img src="images/doctor-card-rozil-gandhi.png" loading="lazy" alt="Dr. Rozil Gandhi"><figcaption>Dr. Rozil Gandhi</figcaption></figure>
+            <figure><img src="images/Non-surgical-treatment-for-bone-on-bone-knee-pain_1Non-surgical treatment for bone-on-bone knee pain" width="1772" height="1809" loading="lazy" alt="Dr. Mohal Banker and Dr. Rozil Gandhi"><figcaption>Dr. Mohal Banker &amp; Dr. Rozil Gandhi</figcaption></figure>
           </div>
         </div>
       </section>
@@ -1512,8 +1511,8 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-chairman-copy h3 { margin: 34px 0 10px; color: var(--conference-teal); font-size: 25px; line-height: 1.2; }
   .conference-2026-page .conference-chairman-copy blockquote { margin: 30px 0 36px; padding: 20px 24px; border-left: 4px solid var(--conference-red); background: #f9eeee; color: var(--conference-navy); font-size: clamp(20px, 3vw, 30px); font-style: italic; font-weight: 700; line-height: 1.35; }
   .conference-2026-page .conference-chairman-signatures { display: flex; flex-wrap: wrap; gap: 30px; margin-top: 36px; }
-  .conference-2026-page .conference-chairman-signatures figure { width: 190px; margin: 0; text-align: center; }
-  .conference-2026-page .conference-chairman-signatures img { display: block; width: 150px; height: 150px; margin: 0 auto 12px; border-radius: 16px; background: linear-gradient(135deg, #b7bdc9, #626b82); object-fit: contain; }
+  .conference-2026-page .conference-chairman-signatures figure { width: min(100%, 440px); margin: 0; text-align: center; }
+  .conference-2026-page .conference-chairman-signatures img { display: block; width: 100%; height: auto; max-height: 360px; margin: 0 auto 12px; border-radius: 16px; background: #f4f8f8; object-fit: contain; }
   .conference-2026-page .conference-chairman-signatures figcaption { color: var(--conference-navy); font-weight: 800; }
   .conference-2026-page .conference-programme-section { background: linear-gradient(180deg, #edf7f7 0%, #f7fbfb 100%); }
   .conference-2026-page .conference-programme-section .conference-section-inner { padding: 34px 34px 38px; border: 1px solid #c9e1e3; border-radius: 28px; background: rgba(255, 255, 255, .86); box-shadow: 0 18px 42px rgba(16, 40, 61, .09); }
