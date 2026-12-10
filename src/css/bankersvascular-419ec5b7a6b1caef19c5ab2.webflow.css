@@ -2447,7 +2447,7 @@ figure {
 }
 
 .about-hero-section.about {
-  background-image: url('../images/doctors-group-photo-transparent-v2.png'), url('../images/hero-medical-pattern-v2.png');
+  background-image: url('../images/Non-surgical-treatment-for-bone-on-bone-knee-pain_2Non-surgical treatment for bone-on-bone knee pain'), url('../images/hero-medical-pattern-v2.png');
   background-position: 100% 100%, 100% 100%;
   background-repeat: no-repeat, no-repeat;
   background-size: auto 88%, 90%;
@@ -14455,7 +14455,7 @@ figure {
 /* Blog detail pages use the shared clinic team hero, while each post's
    thumbnail remains reserved for the listing card and social metadata. */
 .blog-detail-hero {
-  background-image: url('../images/doctors-group-photo-transparent-v2.png'), url('../images/hero-medical-pattern-v2.png') !important;
+  background-image: url('../images/Non-surgical-treatment-for-bone-on-bone-knee-pain_2Non-surgical treatment for bone-on-bone knee pain'), url('../images/hero-medical-pattern-v2.png') !important;
   background-position: 100% 100%, 100% 100% !important;
   background-repeat: no-repeat, no-repeat !important;
   /* Keep long article titles clear of the shared team artwork. */
@@ -14733,7 +14733,7 @@ figure {
 /* Replace the OPD artwork with the clean team hero and a clear Gujarati-wide
    visiting message. */
 .gbp-service-hero { height: clamp(430px, 31vw, 590px); min-height: 430px; background: #b9d5d8; }
-.gbp-hero-visual { inset: 0 0 0 auto; width: min(58%, 920px); background: url('../images/doctors-group-photo-transparent-v2.png') right bottom / contain no-repeat; }
+.gbp-hero-visual { inset: 0 0 0 auto; width: min(58%, 920px); background: url('../images/Non-surgical-treatment-for-bone-on-bone-knee-pain_2Non-surgical treatment for bone-on-bone knee pain') right bottom / contain no-repeat; }
 .gbp-hero-container { min-height: 100%; height: 100%; }
 .gbp-hero-copy { max-width: 720px; opacity: 1; pointer-events: auto; }
 .gbp-hero-copy h1 { margin: 0 0 18px; color: #050505; font-size: clamp(48px, 5.2vw, 82px); line-height: 1.04; }

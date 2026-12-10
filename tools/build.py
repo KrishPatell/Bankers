@@ -1234,8 +1234,8 @@ def customise_bng_con_2026(html):
     html = html.replace("BnG conference December 2025", "BnG Conference 2026 — Details &amp; Registration")
     html = html.replace(
         "Complimentary free treatment for obesity &amp; hair fall for first 5 doctors ( one question should be asked during live talked to become eligible for free treatment)<br>",
-        "Conference: BnG Con 2026 – Virtual Conference.<br>Theme: Providing Non-Surgical Treatment for Complex Medical Conditions.<br>Date: Sunday, 27th December 2026 | Time: 9 AM onwards.<br>Venue: Online – Facebook &amp; YouTube Live.<br>Registration: Free but compulsory.<br>WhatsApp registration: 9909903449 or 9909908428. Send the message “BnGcon 2026”.<br>Registered participants will receive the YouTube and Facebook Live links.<br>")
-    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 am onwards")
+        "Conference: BnG Con 2026 – Virtual Conference.<br>Theme: Providing Non-Surgical Treatment for Complex Medical Conditions.<br>Date: Sunday, 27th December 2026 | Time: 9 AM to 12 PM.<br>Venue: Online – Facebook &amp; YouTube Live.<br>Registration: Free but compulsory.<br>WhatsApp registration: 9909903449 or 9909908428. Send the message “BnGcon 2026”.<br>Registered participants will receive the YouTube and Facebook Live links.<br>")
+    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 AM to 12 PM")
     html = html.replace("Free but compulsory.", "Free but compulsory.")
     html = html.replace('href="documents/brochure.pdf"', 'href="#" aria-disabled="true"', 1)
     html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
@@ -1253,7 +1253,7 @@ def customise_bng_con_2026(html):
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
         '<div class="big-video conference-video-placeholder conference-video-poster" role="img" aria-label="BnG Conference 2026 upcoming virtual live conference with Facebook and YouTube viewing details">'
-        '<img src="images/bng-conference-2026-live-card.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 27 December 2026 from 9:00 AM to 5:00 PM, live on Facebook and YouTube">'
+        '<img src="images/bng-conference-2026-live-card.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 27 December 2026 from 9:00 AM to 12:00 PM, live on Facebook and YouTube">'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/BankersVascularCentre/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
@@ -1264,87 +1264,69 @@ def customise_bng_con_2026(html):
         html, count=1, flags=re.S)
 
     editorial = '''
-      <section class="conference-editorial-section" aria-labelledby="conference-about-heading">
-        <div class="conference-section-inner">
-          <p class="conference-eyebrow">ABOUT BnG CONFERENCE 2026</p>
-          <h2 id="conference-about-heading">Providing Non-Surgical Treatment for Complex Medical Conditions</h2>
-          <div class="conference-about-copy">
-            <p>Bankers Vascular Centre proudly presents <strong>BnG Con 2026 – Virtual Conference</strong>, continuing its annual tradition of medical education, innovation and knowledge sharing.</p>
-            <p>BnG Conference brings together medical expertise, scientific discussions, clinical experiences and advancements in interventional radiology and minimally invasive healthcare.</p>
-            <p>The conference has an international viewership across more than 28 countries. Registered participants will receive the YouTube and Facebook Live links.</p>
-            <p>Join us online on <strong>Sunday, 27th December 2026</strong>, from <strong>9 AM onwards</strong>. Registration is free but compulsory.</p>
-          </div>
-          <div class="conference-registration-strip" aria-label="Conference registration details">
-            <strong>WhatsApp registration:</strong> Send “BnGcon 2026” to
-            <a href="https://api.whatsapp.com/send/?phone=%2B919909903449&amp;text=BnGcon%202026&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">9909903449</a>
-            or
-            <a href="https://api.whatsapp.com/send/?phone=%2B919909908428&amp;text=BnGcon%202026&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener">9909908428</a>.
-            You can also use the existing registration form below.
-          </div>
-          <div class="conference-registration-qrs" aria-label="Conference registration QR codes">
-            <article class="conference-qr-card">
-              <div class="conference-qr-icon conference-qr-icon--whatsapp" aria-hidden="true">W</div>
-              <div>
-                <p class="conference-qr-label">Quick registration</p>
-                <h3>Register on WhatsApp</h3>
-              </div>
-              <img src="images/bng-con-2026-whatsapp-qr.png" width="220" height="220" loading="lazy" alt="Scan this QR code to register for BnG Conference 2026 on WhatsApp with the message BnGcon 2026">
-              <p>Scan to open WhatsApp with the registration message ready.</p>
-              <a href="https://wa.me/919909903449?text=BnGcon%202026" target="_blank" rel="noopener">Open WhatsApp registration</a>
-            </article>
-            <article class="conference-qr-card">
-              <div class="conference-qr-icon conference-qr-icon--form" aria-hidden="true">✓</div>
-              <div>
-                <p class="conference-qr-label">Online registration</p>
-                <h3>Registration form</h3>
-              </div>
-              <img src="images/bng-con-2026-registration-qr.png" width="220" height="220" loading="lazy" alt="Scan this QR code to open the BnG Conference 2026 registration form">
-              <p>Scan to open the registration form on this page.</p>
-              <a href="/bng-con-2026#contact">Open registration form</a>
-            </article>
-          </div>
-          <div class="conference-highlights" aria-labelledby="conference-highlights-heading">
-            <div>
-              <p class="conference-eyebrow">CONFERENCE HIGHLIGHTS</p>
-              <h2 id="conference-highlights-heading">A focused virtual learning experience</h2>
-            </div>
-            <ul class="conference-highlight-list">
-              <li>Global Virtual Medical Conference</li>
-              <li>Medical Innovations and Advancements</li>
-              <li>Expert Medical Discussions</li>
-              <li>Interventional Radiology</li>
-              <li>Minimally Invasive Treatment Awareness</li>
-              <li>Clinical Insights</li>
-              <li>Facebook &amp; YouTube Live Streaming</li>
-              <li>Viewership across more than 28 countries</li>
-            </ul>
-          </div>
-        </div>
-      </section>
       <section class="conference-chairman-section" aria-labelledby="conference-chairman-heading">
         <div class="conference-section-inner conference-chairman-inner">
           <p class="conference-eyebrow">CHAIRMAN’S MESSAGE</p>
           <h2 id="conference-chairman-heading">Chairman’s Message</h2>
           <div class="conference-chairman-copy">
             <p>Hello everyone,</p>
-            <p>As we approach the end of 2026, we reflect on an extraordinary year for Bankers Vascular Centre. At Bankers Vascular Centre, we have always taken the lead in introducing advanced non-surgical treatments for the benefit of our patients. Sometimes, we are the first to introduce a treatment at the national level, such as Japanese treatment approaches for genicular artery embolization, or at the state level, such as VenaSeal glue treatment for varicose veins. This process has continued for 26 years, giving us unique first-hand experience with these treatments.</p>
-            <p>Whenever we have taken the lead in initiating an advanced treatment, we have had different experiences in terms of results. Results always vary from patient to patient. When we started genicular artery embolization for knee pain in 2020, we had data from the Japanese population and their patient-selection criteria. The same approach does not necessarily work in India. Our strong feedback system helped us meet this challenge and achieve better results using Indian patient data. The disease and treatment may be the same, but results can vary from patient to patient; as doctors, we understand this. But do you know that a failed treatment can teach you more than a successful treatment if you try to find out why it failed? That is what makes an experienced doctor. I believe:</p>
+            <p>As we approach the end of 2026, we reflect on an extraordinary year for Bankers Vascular Centre. At Bankers Vascular Centre, we have always taken the lead in introducing advanced non-surgical treatments for the benefit of our patients. Sometimes, we are the first to introduce a treatment at the national level, such as the Japanese treatment of genicular artery embolization, or at the state level, such as VenaSeal glue for varicose veins. This journey has continued for 26 years, giving us unique first-hand experience with these treatments.</p>
+            <p>Whenever we have taken the initiative to introduce advanced treatments, we have encountered different experiences in terms of outcomes. Results always vary from patient to patient. When we started genicular artery embolization for knee pain in 2020, we had data from the Japanese population and their patient-selection criteria. However, the same approach does not always work in India. Our strong feedback system has helped us address this challenge and achieve better results based on data from Indian patients. The disease and treatment may be the same, but results always vary from patient to patient; as doctors, we understand this well. But do you know that a failed treatment can teach you more than a successful treatment, provided you try to understand “why it failed”? Finding the answer to that question is what makes you an experienced doctor. I believe:</p>
             <blockquote>“Experience is what you got when you didn’t get what you wanted”</blockquote>
             <h3>Foot Clinic</h3>
-            <p>This year, we are starting a Foot Clinic at Bankers Vascular Hospital. Many patients suffer from multiple foot problems. Plantar fasciitis and diabetic neuropathy are well-known foot problems, but the spectrum of foot diseases is very large. Not a single hospital treats all of them under one roof. At Bankers Vascular Centre, we are going to offer solutions for foot problems under one roof with a dedicated team of doctors.</p>
+            <p>This year, we are launching a Foot Clinic at Bankers Vascular Hospital. Many patients suffer from multiple foot-related problems. Plantar fasciitis and diabetic neuropathy are well-known conditions affecting the feet, but the spectrum of foot disease is much broader. Currently, these conditions are not addressed comprehensively under one roof in a single hospital. At Bankers Vascular Centre, we aim to change this by offering comprehensive solutions for all foot-related problems under one roof, supported by a dedicated team of doctors.</p>
             <h3>NanoFat for Knee Osteoarthritis</h3>
-            <p>At Bankers, we have started treatment with NanoFat for knee osteoarthritis. We have completed a couple of cases involving meniscal tears and cartilage loss. The results are promising, and we will discuss this at our conference.</p>
+            <p>At Bankers, we have started offering NanoFat treatment for knee osteoarthritis. We have performed a couple of cases in patients with meniscal tears and cartilage loss, and the results have been promising. We will discuss these cases at our conference.</p>
             <h3>Nerve Entrapment</h3>
-            <p>Our results in nerve-entrapment pain have also been very promising. Positive results in carpal tunnel syndrome have convinced me that surgery may not be necessary for every appropriately selected patient. At Bankers, we have treated many cases of unexplained pain in different regions of the body caused by nerve entrapment, with good results. Hydrodissection can provide good results in selected nerve-entrapment cases.</p>
+            <p>Our results in treating nerve-entrapment pain have also been very promising. Positive results in carpal tunnel syndrome have convinced me that surgery may not be necessary for every appropriately selected patient. At Bankers, we have treated various types of nerve entrapment affecting different regions of the body, with good results. Hydrodissection has also produced very encouraging results in the treatment of nerve entrapment.</p>
             <h3>Northern Lights Experience</h3>
-            <p>This year, Dr. Banker explored the Northern Lights in Norway. Chasing the Northern Lights in this Scandinavian country was amazing. An important question is how to plan such a tour by yourself. Dr. Banker will share his experience of how to chase the Northern Lights.</p>
-            <p>We share our experience in our annual conference, BnG Con 2026. Whatever we have learned from our failures and how we have improved ourselves, we will discuss with you at this conference. This is not only an academic talk but also a great feast of non-academic topics. Do join us at BnG Con 2026.</p>
+            <p>This year, Dr. Banker explored the Northern Lights in Norway. Chasing the Northern Lights in this Scandinavian country was an amazing experience. The most important thing is learning how to plan such a tour by yourself. Dr. Banker will share his experience and tips on how to chase the Northern Lights.</p>
+            <p>We are delighted to share our experiences at our annual conference, BnG Con 2026. We will discuss what we have learned from our failures and experiences, and how we have improved ourselves. This conference is not only about academic discussions; it also offers a great feast of non-academic topics. Do join us at BnG Con 2026.</p>
           </div>
-          <div class="conference-chairman-signatures">
-            <figure><img src="images/Non-surgical-treatment-for-bone-on-bone-knee-pain_1Non-surgical treatment for bone-on-bone knee pain" width="1772" height="1809" loading="lazy" alt="Dr. Mohal Banker and Dr. Rozil Gandhi"><figcaption>Dr. Mohal Banker &amp; Dr. Rozil Gandhi</figcaption></figure>
+          <div class="conference-doctor-card-pair" aria-label="BnG Con 2026 conference doctors">
+            <article class="conference-doctor-card">
+              <div class="conference-doctor-card-photo">
+                <img src="images/doctor-card-mohal-banker.png" width="800" height="800" loading="lazy" alt="Dr. Mohal Banker in black medical scrubs">
+              </div>
+              <div class="conference-doctor-card-body">
+                <h3>Dr. Mohal Banker</h3>
+                <p class="conference-doctor-card-role">Interventional Radiologist · Director</p>
+                <p class="conference-doctor-card-detail">M.B.B.S., D.M.R.D.</p>
+                <a class="conference-doctor-card-more" href="/our-doctors/dr-mohal-banker">More <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+            <article class="conference-doctor-card">
+              <div class="conference-doctor-card-photo">
+                <img src="images/doctor-card-rozil-gandhi.png" width="800" height="800" loading="lazy" alt="Dr. Rozil Gandhi in black medical scrubs">
+              </div>
+              <div class="conference-doctor-card-body">
+                <h3>Dr. Rozil Gandhi</h3>
+                <p class="conference-doctor-card-role">Interventional Radiologist · Joint Director</p>
+                <p class="conference-doctor-card-detail">DMRD, DNB, Fellowship in Radiology</p>
+                <a class="conference-doctor-card-more" href="/our-doctors/dr-rozil-gandhi">More <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
+      <section class="conference-theme-section" aria-labelledby="conference-theme-heading">
+        <div class="conference-section-inner conference-theme-layout">
+          <div class="conference-theme-copy">
+            <p class="conference-eyebrow">BNG CON 2026 • VIRTUAL CONFERENCE</p>
+            <h2 id="conference-theme-heading">Providing Non-Surgical Treatment for Complex Medical Conditions</h2>
+            <p>Bankers Vascular Centre proudly presents <strong>BnG Con 2026 – Virtual Conference</strong>, continuing its annual tradition of medical education, innovation and knowledge sharing.</p>
+            <p>Join a global virtual learning experience featuring medical expertise, scientific discussions, clinical experiences and advancements in interventional radiology and minimally invasive healthcare.</p>
+            <p class="conference-theme-note"><strong>International viewership:</strong> More than 28 countries have joined our conference community. Registered participants will receive the YouTube and Facebook Live links.</p>
+          </div>
+          <div class="conference-theme-details">
+            <div class="conference-detail-tile"><span class="conference-detail-label">Date</span><strong>Sunday, 27th December 2026</strong></div>
+            <div class="conference-detail-tile"><span class="conference-detail-label">Time</span><strong>9 AM to 12 PM</strong></div>
+            <div class="conference-detail-tile"><span class="conference-detail-label">Venue</span><strong>Online — Facebook &amp; YouTube Live</strong></div>
+            <div class="conference-detail-tile"><span class="conference-detail-label">Registration</span><strong>Free but compulsory</strong></div>
+          </div>
+        </div>
+      </section>
+      <!-- __BNG_REGISTRATION__ -->
       <section class="conference-programme-section" aria-labelledby="conference-programme-heading">
         <div class="conference-section-inner">
           <p class="conference-eyebrow">SCIENTIFIC PROGRAMME</p>
@@ -1353,28 +1335,29 @@ def customise_bng_con_2026(html):
             <table class="conference-programme-table">
               <thead><tr><th scope="col">Sr. No.</th><th scope="col">Session Time</th><th scope="col">Scientific Topic</th><th scope="col">Speaker Name</th></tr></thead>
               <tbody>
-                <tr><td>1</td><td>09:00–09:30 AM</td><td>Varicose veins treatment with glue</td><td>Dr. Mohal Banker</td></tr>
-                <tr><td>2</td><td>09:30–09:45 AM</td><td>Knee pain treatment – G.A.E., Nanofat and regenerative treatment like PRP</td><td>Dr. Rozil Gandhi</td></tr>
-                <tr><td>3</td><td>09:45–10:00 AM</td><td>Are you suffering from meniscal tear? With Nanofat + PRP treatment, no one needs meniscal repair surgery</td><td>Dr. Rozil Gandhi</td></tr>
-                <tr><td>4</td><td>10:00–10:15 AM</td><td>Bleeding piles—don’t worry. Hemorrhoidal artery embolization (H.A.E.) will solve your problem non-surgically.</td><td>Dr. Mohal Banker</td></tr>
-                <tr><td>5</td><td>10:15–10:30 AM</td><td>Breast fibroadenoma—V.A.B. technique</td><td>Dr. Mohal Banker</td></tr>
-                <tr><td>6</td><td>10:30–10:40 AM</td><td>Prostatic artery embolization—non-surgical way to treat prostate and chronic prostatitis</td><td>Dr. Rozil Gandhi</td></tr>
-                <tr><td>7</td><td>To Be Announced</td><td>Persistent arm or leg swelling? Heaviness and tightness that won’t go away? Discover treatment options for lymphedema</td><td>Dr. Dimple Parmar</td></tr>
-                <tr><td>8</td><td>10:40–10:50 AM</td><td>Corns and plantar warts troubling you? Bandages failed? Discover non-surgical treatment options!</td><td>Dr. Dimple Parmar</td></tr>
-                <tr><td>9</td><td>10:50–11:00 AM</td><td>Tired of tingling, burning and numbness? It’s time to treat peripheral neuropathy</td><td>Dr. Pratiksha Patoliya</td></tr>
-                <tr><td>10</td><td>11:00–11:10 AM</td><td>Ganglion cyst keeps coming back? Discover non-surgical treatment options</td><td>Dr. Payal Vadlani</td></tr>
-                <tr><td>11</td><td>11:10–11:20 AM</td><td>Can Morton’s neuroma be treated without surgery? Find out!</td><td>Dr. Disha Vadlani</td></tr>
-                <tr><td>12</td><td>11:20–11:30 AM</td><td>That painful bump behind your heel won’t go away? Know your treatment options</td><td>Dr. Tensi Treviedi</td></tr>
-                <tr><td>13</td><td>11:30–11:40 AM</td><td>Big toe deformity and painful bump? Don’t ignore it! Discover non-surgical treatment options for bunions!</td><td>Dr. Dimple Parmar</td></tr>
-                <tr><td>14</td><td>11:40–11:50 AM</td><td>Twisted your ankle? Pain, swelling and difficulty walking: discover non-surgical treatment options for ankle sprain and strain</td><td>Dr. Payal Vadlani</td></tr>
-                <tr><td>15</td><td>11:50 AM–12:00 PM</td><td>Painful bent toes? Don’t ignore this foot deformity</td><td>Dr. Disha Barmeda</td></tr>
-                <tr><td>16</td><td>12:00–12:15 PM</td><td>Stiff and painful big toe? Difficulty walking or bending your toe? Discover non-surgical treatment options for hallux rigidus</td><td>Dr. Tensi Trevidi</td></tr>
-                <tr><td>17</td><td>To Be Announced</td><td>Can flat feet be managed without surgery? Find out</td><td>Dr. Pratiksha Patoliya</td></tr>
+                <tr><td>1</td><td>09:00–09:10 AM</td><td>Varicose veins treatment with glue</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>2</td><td>09:10–09:20 AM</td><td>Knee pain treatment – G.A.E., Nanofat and regenerative treatment like PRP</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>3</td><td>09:20–09:30 AM</td><td>Are you suffering from meniscal tear? With Nanofat + PRP treatment, no one needs meniscal repair surgery</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>4</td><td>09:30–09:40 AM</td><td>Bleeding piles—don’t worry. Hemorrhoidal artery embolization (H.A.E.) will solve your problem non-surgically.</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>5</td><td>09:40–09:50 AM</td><td>Breast fibroadenoma—V.A.B. technique</td><td>Dr. Mohal Banker</td></tr>
+                <tr><td>6</td><td>09:50–10:00 AM</td><td>Prostatic artery embolization—non-surgical way to treat prostate and chronic prostatitis</td><td>Dr. Rozil Gandhi</td></tr>
+                <tr><td>7</td><td>10:00–10:10 AM</td><td>Persistent arm or leg swelling? Heaviness and tightness that won’t go away? Discover treatment options for lymphedema</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>8</td><td>10:10–10:20 AM</td><td>Corns and plantar warts troubling you? Bandages failed? Discover non-surgical treatment options!</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>9</td><td>10:20–10:30 AM</td><td>Tired of tingling, burning and numbness? It’s time to treat peripheral neuropathy</td><td>Dr. Pratiksha Patoliya</td></tr>
+                <tr><td>10</td><td>10:30–10:40 AM</td><td>Ganglion cyst keeps coming back? Discover non-surgical treatment options</td><td>Dr. Payal Vadlani</td></tr>
+                <tr><td>11</td><td>10:40–10:50 AM</td><td>Can Morton’s neuroma be treated without surgery? Find out!</td><td>Dr. Disha Vadlani</td></tr>
+                <tr><td>12</td><td>10:50–11:00 AM</td><td>That painful bump behind your heel won’t go away? Know your treatment options</td><td>Dr. Tensi Treviedi</td></tr>
+                <tr><td>13</td><td>11:00–11:10 AM</td><td>Big toe deformity and painful bump? Don’t ignore it! Discover non-surgical treatment options for bunions!</td><td>Dr. Dimple Parmar</td></tr>
+                <tr><td>14</td><td>11:10–11:20 AM</td><td>Twisted your ankle? Pain, swelling and difficulty walking: discover non-surgical treatment options for ankle sprain and strain</td><td>Dr. Payal Vadlani</td></tr>
+                <tr><td>15</td><td>11:20–11:30 AM</td><td>Painful bent toes? Don’t ignore this foot deformity</td><td>Dr. Disha Barmeda</td></tr>
+                <tr><td>16</td><td>11:30–11:40 AM</td><td>Stiff and painful big toe? Difficulty walking or bending your toe? Discover non-surgical treatment options for hallux rigidus</td><td>Dr. Tensi Trevidi</td></tr>
+                <tr><td>17</td><td>11:40–11:50 AM</td><td>Can flat feet be managed without surgery? Find out</td><td>Dr. Pratiksha Patoliya</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
+      <!-- __BNG_SPEAKERS__ -->
       <section class="conference-treatments-section" aria-labelledby="conference-treatments-heading">
         <div class="conference-section-inner">
           <p class="conference-eyebrow">NON-SURGICAL TREATMENTS</p>
@@ -1417,14 +1400,52 @@ def customise_bng_con_2026(html):
             </article>
             <article class="conference-legacy-card conference-legacy-card--current">
               <a href="/bng-con-2026" class="conference-legacy-card-media" aria-label="Open BnG Con 2026"><span>2026</span></a>
-              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Beyond Surgery. Beyond Boundaries. 27 December 2026, 9:00 AM–5:00 PM. Speakers and agenda: Coming Soon.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Providing non-surgical treatment for complex medical conditions. 27 December 2026, 9:00 AM–12:00 PM.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
             </article>
           </div>
         </div>
       </section>
 '''
-    html = re.sub(r'<section class="section-2 c">.*?</section>\s*<section id="contact"',
-                  editorial + '      <section id="contact"', html, count=1, flags=re.S)
+
+    contact_match = re.search(r'<section id="contact"[^>]*>.*?</section>', html, flags=re.S)
+    old_content_match = re.search(r'<section class="section-2 c">.*?</section>', html, flags=re.S)
+    if not contact_match or not old_content_match:
+        raise RuntimeError("BnG conference registration or content section is missing")
+    contact_section = contact_match.group(0)
+    form_block = W.block_by_class(contact_section, "contact-form-block")
+    if not form_block:
+        raise RuntimeError("BnG conference registration form is missing")
+    form_start, form_end = form_block
+    contact_section = (
+        contact_section[:form_start]
+        + '''<div class="conference-registration-card">
+              <div class="conference-registration-card-intro">
+                <p class="conference-eyebrow">REGISTER FREE • COMPULSORY</p>
+                <h3>Reserve your place at BnG Con 2026</h3>
+                <p>Use the existing registration form or scan one of the compact QR codes. WhatsApp message: <strong>BnGcon 2026</strong>.</p>
+                <div class="conference-qr-pair" aria-label="Conference registration QR codes">
+                  <a class="conference-qr-mini" href="https://wa.me/919909903449?text=BnGcon%202026" target="_blank" rel="noopener">
+                    <img src="images/bng-con-2026-whatsapp-qr.png" width="150" height="150" loading="lazy" alt="WhatsApp QR code for BnG Conference 2026 registration">
+                    <span>WhatsApp registration</span>
+                  </a>
+                  <a class="conference-qr-mini" href="/bng-con-2026#contact">
+                    <img src="images/bng-con-2026-registration-qr.png" width="150" height="150" loading="lazy" alt="QR code for the BnG Conference 2026 registration form">
+                    <span>Website form</span>
+                  </a>
+                </div>
+                <p class="conference-qr-help">WhatsApp: <a href="tel:+919909903449">9909903449</a> or <a href="tel:+919909908428">9909908428</a></p>
+              </div>
+              <div class="conference-registration-card-form">
+                <h3>Registration form</h3>
+                <p>Share your details and we will send the Facebook and YouTube Live links.</p>'''
+        + contact_section[form_start:form_end]
+        + '''</div>
+            </div>'''
+        + contact_section[form_end:]
+    )
+    html = html[:old_content_match.start()] + editorial.replace(
+        '<!-- __BNG_REGISTRATION__ -->', contact_section, 1
+    ) + html[contact_match.end():]
 
     # Reuse the exact Home page doctor section. This keeps the conference
     # speaker area aligned with the site's existing nine-doctor component and
@@ -1441,15 +1462,18 @@ def customise_bng_con_2026(html):
     home_doctor_section = home_doctor_section.replace("Our Team", "BnG Conference 2026", 1)
     home_doctor_section = home_doctor_section.replace(
         "Meet Our Experienced Doctor", "Meet Our Conference Speakers", 1)
-    html = re.sub(
-        r'<section class="team-member-section">.*?</section>\s*<div class="div-block-32">',
-        home_doctor_section + '\n      <div class="div-block-32">',
-        html, count=1, flags=re.S)
+    # Remove the old conference speaker block before inserting the Home section.
+    # Doing this first avoids a broad post-insertion regex consuming the
+    # treatments, quiz and legacy sections that follow the new speaker block.
+    old_team = W.block_by_class(html, "team-member-section")
+    if old_team:
+        html = html[:old_team[0]] + html[old_team[1]:]
+    html = html.replace('<!-- __BNG_SPEAKERS__ -->', home_doctor_section, 1)
 
     custom_css = '''
 <style id="conference-2026-styles">
   .conference-2026-page { --conference-teal: #00687B; --conference-navy: #10283d; --conference-red: #d84c58; }
-  .conference-2026-page .conference-2026-hero { background-color: #d9eff1; }
+  .conference-2026-page .conference-2026-hero { background-color: #d9eff1; background-image: url('../images/Non-surgical-treatment-for-bone-on-bone-knee-pain_2Non-surgical treatment for bone-on-bone knee pain'), url('../images/hero-medical-pattern-v2.png'); background-position: 100% 100%, 100% 100%; background-repeat: no-repeat, no-repeat; background-size: auto 82%, 90%; }
   .conference-2026-page .conference-2026-hero .breadcrumb-heading-3 { color: var(--conference-navy); max-width: 760px; }
   .conference-2026-page .conference-theme { color: var(--conference-teal); font-size: .66em; letter-spacing: .02em; }
   .conference-2026-page .conference-subtitle { display: inline-block; margin-top: .16em; color: #49616c; font-size: .42em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
@@ -1514,6 +1538,17 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-chairman-signatures figure { width: min(100%, 440px); margin: 0; text-align: center; }
   .conference-2026-page .conference-chairman-signatures img { display: block; width: 100%; height: auto; max-height: 360px; margin: 0 auto 12px; border-radius: 16px; background: #f4f8f8; object-fit: contain; }
   .conference-2026-page .conference-chairman-signatures figcaption { color: var(--conference-navy); font-weight: 800; }
+  .conference-2026-page .conference-doctor-card-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 760px; margin: 36px auto 0; }
+  .conference-2026-page .conference-doctor-card { overflow: hidden; border: 1px solid #d5e5e7; border-radius: 22px; background: #fff; box-shadow: 0 14px 32px rgba(16, 40, 61, .12); }
+  .conference-2026-page .conference-doctor-card-photo { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: linear-gradient(145deg, #dceff0 0%, #aeb8c8 100%); }
+  .conference-2026-page .conference-doctor-card-photo img { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; transform: translateY(27px) scale(1.1); transform-origin: center bottom; }
+  .conference-2026-page .conference-doctor-card-body { padding: 18px 20px 21px; text-align: left; }
+  .conference-2026-page .conference-doctor-card-body h3 { margin: 0 0 8px; color: var(--conference-navy); font-size: 24px; line-height: 1.15; }
+  .conference-2026-page .conference-doctor-card-role { margin: 0 0 5px; color: var(--conference-teal); font-size: 13px; font-weight: 800; line-height: 1.4; }
+  .conference-2026-page .conference-doctor-card-detail { margin: 0 0 14px; color: #49616c; font-size: 13px; line-height: 1.45; }
+  .conference-2026-page .conference-doctor-card-more { display: inline-flex; align-items: center; gap: 8px; color: var(--conference-teal); font-size: 14px; font-weight: 800; text-decoration: none; }
+  .conference-2026-page .conference-doctor-card-more span { font-size: 18px; line-height: 1; transition: transform .2s ease; }
+  .conference-2026-page .conference-doctor-card-more:hover span, .conference-2026-page .conference-doctor-card-more:focus-visible span { transform: translateX(3px); }
   .conference-2026-page .conference-programme-section { background: linear-gradient(180deg, #edf7f7 0%, #f7fbfb 100%); }
   .conference-2026-page .conference-programme-section .conference-section-inner { padding: 34px 34px 38px; border: 1px solid #c9e1e3; border-radius: 28px; background: rgba(255, 255, 255, .86); box-shadow: 0 18px 42px rgba(16, 40, 61, .09); }
   .conference-2026-page .conference-programme-section .conference-eyebrow { display: inline-flex; align-items: center; gap: 12px; }
@@ -1538,6 +1573,52 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-quiz-card { padding: 38px 44px; border-radius: 22px; background: linear-gradient(135deg, var(--conference-navy), #0b5367); color: #fff; }
   .conference-2026-page .conference-quiz-card h2 { color: #fff; }
   .conference-2026-page .conference-quiz-card p:not(.conference-eyebrow) { max-width: 760px; margin: 0; color: #e5f4f5; font-size: 17px; line-height: 1.7; }
+  .conference-2026-page .conference-chairman-section { padding: 82px 24px 70px; border-top: 1px solid #d9e9ea; background: #fff; }
+  .conference-2026-page .conference-chairman-inner { max-width: 1000px; }
+  .conference-2026-page .conference-chairman-copy { max-width: 920px; }
+  .conference-2026-page .conference-chairman-signatures { justify-content: flex-start; }
+  .conference-2026-page .conference-theme-section { padding: 78px 24px; background: linear-gradient(135deg, #0f2b3f 0%, #0b5367 100%); color: #eefbfb; }
+  .conference-2026-page .conference-theme-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(340px, .9fr); gap: 52px; align-items: center; }
+  .conference-2026-page .conference-theme-copy h2 { max-width: 700px; color: #fff; }
+  .conference-2026-page .conference-theme-copy p:not(.conference-eyebrow) { max-width: 720px; margin: 0 0 18px; color: #d9eff1; font-size: 17px; line-height: 1.7; }
+  .conference-2026-page .conference-theme-copy strong { color: #fff; }
+  .conference-2026-page .conference-theme-note { padding-top: 16px; border-top: 1px solid rgba(217, 239, 241, .32); }
+  .conference-2026-page .conference-theme-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .conference-2026-page .conference-detail-tile { min-height: 108px; padding: 20px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 16px; background: rgba(255, 255, 255, .10); box-shadow: 0 12px 28px rgba(0, 0, 0, .08); }
+  .conference-2026-page .conference-detail-label { display: block; margin-bottom: 10px; color: #a7e6e8; font-size: 12px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+  .conference-2026-page .conference-detail-tile strong { color: #fff; font-size: 17px; line-height: 1.45; }
+  .conference-2026-page #contact { margin-top: 0; padding: 0 24px 82px; background: #f2f8f8; }
+  .conference-2026-page #contact .main-container { width: min(1160px, 100%); }
+  .conference-2026-page #contact .section-heading-wrapper { padding-top: 76px; }
+  .conference-2026-page #contact .section-heading { color: var(--conference-navy); }
+  .conference-2026-page #contact .about-us-paragraph-two { color: #49616c; }
+  .conference-2026-page #contact .get-in-touch-wrapper { grid-template-columns: minmax(250px, .72fr) minmax(0, 1.28fr); gap: 28px; align-items: stretch; }
+  .conference-2026-page #contact .div-block-17 { border: 1px solid #d5e5e7; border-radius: 24px; background: #fff; box-shadow: 0 16px 36px rgba(16, 40, 61, .08); }
+  .conference-2026-page #contact .conference-registration-card { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; padding: 26px; border: 1px solid #b9dcde; border-radius: 26px; background: #fff; box-shadow: 0 18px 40px rgba(16, 40, 61, .12); }
+  .conference-2026-page #contact .conference-registration-card-intro { padding: 8px 4px; }
+  .conference-2026-page #contact .conference-registration-card-intro h3, .conference-2026-page #contact .conference-registration-card-form h3 { margin: 0 0 10px; color: var(--conference-navy); font-size: 25px; line-height: 1.2; }
+  .conference-2026-page #contact .conference-registration-card-intro p:not(.conference-eyebrow), .conference-2026-page #contact .conference-registration-card-form > p { margin: 0 0 18px; color: #49616c; font-size: 14px; line-height: 1.6; }
+  .conference-2026-page #contact .conference-registration-card-form { padding: 18px 0 0 24px; border-left: 1px solid #dbeaec; }
+  .conference-2026-page #contact .conference-registration-card-form .contact-form-block { margin: 0; padding: 0; background: transparent; }
+  .conference-2026-page #contact .conference-registration-card-form .contact-form-grid { gap: 12px; }
+  .conference-2026-page #contact .conference-registration-card-form .input-field { min-height: 48px; border: 1px solid #cfe3e5; border-radius: 10px; background: #f8fcfc; }
+  .conference-2026-page #contact .conference-registration-card-form .contact-submit-button-wrapper { margin-top: 16px; }
+  .conference-2026-page #contact .conference-registration-card-form .outline-button { border-radius: 999px; background: var(--conference-teal); }
+  .conference-2026-page .conference-qr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0 14px; }
+  .conference-2026-page .conference-qr-mini { display: grid; justify-items: center; gap: 8px; padding: 10px 8px 12px; border: 1px solid #d9e9ea; border-radius: 14px; background: #f8fcfc; color: var(--conference-navy); font-size: 12px; font-weight: 800; line-height: 1.25; text-align: center; text-decoration: none; }
+  .conference-2026-page .conference-qr-mini:hover, .conference-2026-page .conference-qr-mini:focus-visible { border-color: var(--conference-teal); background: #eef8f8; }
+  .conference-2026-page .conference-qr-mini img { display: block; width: 116px; height: 116px; padding: 5px; border: 1px solid #e2eeee; border-radius: 8px; background: #fff; image-rendering: pixelated; }
+  .conference-2026-page .conference-qr-help { margin: 0 !important; color: #49616c; font-size: 12px !important; }
+  .conference-2026-page .conference-qr-help a { color: var(--conference-teal); font-weight: 800; text-decoration: underline; }
+  .conference-2026-page .team-member-section { padding: 84px 24px; background: #dceff0; }
+  .conference-2026-page .team-member-section .section-heading { color: var(--conference-navy); }
+  .conference-2026-page .team-member-section .doctor-archive-wrapper { margin-top: 30px; }
+  .conference-2026-page .conference-programme-section { padding-top: 72px; padding-bottom: 72px; }
+  .conference-2026-page .conference-programme-section .conference-section-inner { padding: 30px; }
+  .conference-2026-page .conference-treatment-grid { gap: 14px; }
+  .conference-2026-page .conference-treatment-grid article { min-height: 112px; padding: 20px; }
+  .conference-2026-page .conference-treatment-grid h3 { margin: 0 0 10px; color: var(--conference-navy); font-size: 20px; line-height: 1.25; }
+  .conference-2026-page .conference-treatment-grid p { margin: 0; color: #49616c; font-size: 15px; line-height: 1.5; }
   @media screen and (max-width: 767px) {
     .conference-2026-page .conference-hero-details { font-size: 15px; }
     .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
@@ -1551,11 +1632,26 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-programme-section, .conference-2026-page .conference-treatments-section, .conference-2026-page .conference-quiz-section { padding: 64px 18px; }
     .conference-2026-page .conference-chairman-copy { font-size: 16px; }
     .conference-2026-page .conference-chairman-signatures { justify-content: center; }
+    .conference-2026-page .conference-doctor-card-pair { grid-template-columns: 1fr; max-width: 420px; gap: 18px; }
+    .conference-2026-page .conference-doctor-card-body { padding: 17px 18px 20px; }
     .conference-2026-page .conference-programme-section .conference-section-inner { padding: 24px 14px 28px; border-radius: 20px; }
     .conference-2026-page .conference-programme-section h2 { display: block; }
     .conference-2026-page .conference-programme-section h2::after { display: block; margin-top: 14px; }
     .conference-2026-page .conference-treatment-grid { grid-template-columns: 1fr; }
     .conference-2026-page .conference-quiz-card { padding: 28px 22px; border-radius: 18px; }
+    .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-theme-section, .conference-2026-page #contact, .conference-2026-page .team-member-section { padding-right: 18px; padding-left: 18px; }
+    .conference-2026-page .conference-theme-layout, .conference-2026-page #contact .get-in-touch-wrapper, .conference-2026-page #contact .conference-registration-card { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-theme-layout { gap: 28px; }
+    .conference-2026-page .conference-theme-section { padding-top: 60px; padding-bottom: 60px; }
+    .conference-2026-page .conference-theme-details { gap: 10px; }
+    .conference-2026-page .conference-detail-tile { min-height: 0; padding: 16px; }
+    .conference-2026-page .conference-detail-tile strong { font-size: 15px; }
+    .conference-2026-page #contact .section-heading-wrapper { padding-top: 58px; }
+    .conference-2026-page #contact .conference-registration-card { padding: 18px; border-radius: 20px; }
+    .conference-2026-page #contact .conference-registration-card-form { padding: 22px 0 0; border-top: 1px solid #dbeaec; border-left: 0; }
+    .conference-2026-page .conference-qr-mini img { width: 104px; height: 104px; }
+    .conference-2026-page .team-member-section { padding-top: 62px; padding-bottom: 62px; }
+    .conference-2026-page .conference-programme-section .conference-section-inner { padding: 22px 12px 24px; }
   }
 </style>
 '''
