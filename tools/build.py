@@ -1234,8 +1234,8 @@ def customise_bng_con_2026(html):
     html = html.replace("BnG conference December 2025", "BnG Conference 2026 — Details &amp; Registration")
     html = html.replace(
         "Complimentary free treatment for obesity &amp; hair fall for first 5 doctors ( one question should be asked during live talked to become eligible for free treatment)<br>",
-        "Conference: BnG Con 2026 – Virtual Conference.<br>Theme: Providing Non-Surgical Treatment for Complex Medical Conditions.<br>Date: Sunday, 27th December 2026 | Time: 9 AM to 12 PM.<br>Venue: Online – Facebook &amp; YouTube Live.<br>Registration: Free but compulsory.<br>WhatsApp registration: 9909903449 or 9909908428. Send the message “BnGcon 2026”.<br>Registered participants will receive the YouTube and Facebook Live links.<br>")
-    html = html.replace("28th December Sunday<br>9 am onwards", "27th December Sunday<br>9 AM to 12 PM")
+        "Conference: BnG Con 2026 – Virtual Conference.<br>Theme: Providing Non-Surgical Treatment for Complex Medical Conditions.<br>Date: Thursday, 31st December 2026 | Time: 9 AM to 12 PM.<br>Venue: Online – Facebook &amp; YouTube Live.<br>Registration: Free but compulsory.<br>WhatsApp registration: 9909903449 or 9909908428. Send the message “BnGcon 2026”.<br>Registered participants will receive the YouTube and Facebook Live links.<br>")
+    html = html.replace("28th December Sunday<br>9 am onwards", "31st December Thursday<br>9 AM to 12 PM")
     html = html.replace("Free but compulsory.", "Free but compulsory.")
     html = html.replace('href="documents/brochure.pdf"', 'href="#" aria-disabled="true"', 1)
     html = html.replace('href="/documents/Brochure-final.pdf" target="_blank"',
@@ -1253,7 +1253,7 @@ def customise_bng_con_2026(html):
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
         '<div class="big-video conference-video-placeholder conference-video-poster" role="img" aria-label="BnG Conference 2026 upcoming virtual live conference with Facebook and YouTube viewing details">'
-        '<img src="images/bng-conference-2026-live-card.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 27 December 2026 from 9:00 AM to 12:00 PM, live on Facebook and YouTube">'
+        '<img src="images/bng-conference-2026-live-card-31-dec.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 31 December 2026 from 9:00 AM to 12:00 PM, live on Facebook and YouTube">'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/BankersVascularCentre/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
@@ -1319,7 +1319,7 @@ def customise_bng_con_2026(html):
             <p class="conference-theme-note"><strong>International viewership:</strong> More than 28 countries have joined our conference community. Registered participants will receive the YouTube and Facebook Live links.</p>
           </div>
           <div class="conference-theme-details">
-            <div class="conference-detail-tile"><span class="conference-detail-label">Date</span><strong>Sunday, 27th December 2026</strong></div>
+            <div class="conference-detail-tile"><span class="conference-detail-label">Date</span><strong>Thursday, 31st December 2026</strong></div>
             <div class="conference-detail-tile"><span class="conference-detail-label">Time</span><strong>9 AM to 12 PM</strong></div>
             <div class="conference-detail-tile"><span class="conference-detail-label">Venue</span><strong>Online — Facebook &amp; YouTube Live</strong></div>
             <div class="conference-detail-tile"><span class="conference-detail-label">Registration</span><strong>Free but compulsory</strong></div>
@@ -1400,7 +1400,7 @@ def customise_bng_con_2026(html):
             </article>
             <article class="conference-legacy-card conference-legacy-card--current">
               <a href="/bng-con-2026" class="conference-legacy-card-media" aria-label="Open BnG Con 2026"><span>2026</span></a>
-              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Providing non-surgical treatment for complex medical conditions. 27 December 2026, 9:00 AM–12:00 PM.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
+              <div class="conference-legacy-card-content"><p class="conference-legacy-year">Current conference</p><h3>BnG Con 2026</h3><p>Providing non-surgical treatment for complex medical conditions. 31 December 2026, 9:00 AM–12:00 PM.</p><a href="/bng-con-2026" class="conference-text-link" aria-current="page">Open BnG Con 2026</a></div>
             </article>
           </div>
         </div>
