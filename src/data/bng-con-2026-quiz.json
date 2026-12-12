@@ -1,0 +1,58 @@
+{
+  "title": "BnG CON 2026 – Medical Quiz",
+  "subtitle": "Test Your Knowledge",
+  "category": "Varicose Veins",
+  "questions": [
+    {
+      "question": "Which is a traditional surgical treatment for varicose veins?",
+      "options": [
+        { "id": "A", "text": "VenaSeal glue" },
+        { "id": "B", "text": "Laser treatment" },
+        { "id": "C", "text": "Radiofrequency ablation" },
+        { "id": "D", "text": "Stripping and ligation" }
+      ],
+      "correctOption": "D",
+      "explanation": "Stripping and ligation is a traditional surgical method that removes or ties off affected veins."
+    },
+    {
+      "question": "Which treatment for varicose veins uses medical adhesive instead of thermal energy?",
+      "options": [
+        { "id": "A", "text": "Laser treatment" },
+        { "id": "B", "text": "Radiofrequency ablation" },
+        { "id": "C", "text": "VenaSeal glue" },
+        { "id": "D", "text": "Stripping and ligation" }
+      ],
+      "correctOption": "C",
+      "explanation": "VenaSeal uses a medical adhesive to close the vein rather than heat-based energy."
+    },
+    {
+      "question": "Are varicose veins only a cosmetic concern?",
+      "options": [
+        { "id": "A", "text": "Yes" },
+        { "id": "B", "text": "No" }
+      ],
+      "correctOption": "B",
+      "explanation": "No. Varicose veins can be associated with symptoms and underlying venous disease, so medical evaluation may be appropriate."
+    },
+    {
+      "question": "Can persistent leg pain require medical evaluation even when there are no visibly enlarged veins?",
+      "options": [
+        { "id": "A", "text": "Yes" },
+        { "id": "B", "text": "No" }
+      ],
+      "correctOption": "A",
+      "explanation": "Yes. Persistent leg pain should be assessed by a qualified clinician even when enlarged veins are not visible."
+    },
+    {
+      "question": "Which factors may increase the risk of developing varicose veins?",
+      "options": [
+        { "id": "A", "text": "Increasing age only" },
+        { "id": "B", "text": "Previous leg injury only" },
+        { "id": "C", "text": "Neither age nor previous leg injury" },
+        { "id": "D", "text": "Both age and previous leg injury" }
+      ],
+      "correctOption": "D",
+      "explanation": "Both increasing age and previous leg injury may contribute to the risk of developing varicose veins."
+    }
+  ]
+}

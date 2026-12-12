@@ -1378,11 +1378,44 @@ def customise_bng_con_2026(html):
           <p class="conference-medical-note"><strong>Medical review note:</strong> Treatment suitability, availability and outcomes depend on individual clinical assessment. Emerging or procedure-specific claims require medical approval before publication.</p>
         </div>
       </section>
-      <section class="conference-quiz-section" aria-labelledby="conference-quiz-heading">
+      <section class="conference-quiz-section" id="quiz" aria-labelledby="conference-quiz-heading">
         <div class="conference-section-inner conference-quiz-card">
-          <p class="conference-eyebrow">CONFERENCE QUIZ</p>
-          <h2 id="conference-quiz-heading">Learn, participate and win</h2>
-          <p>Participants may have an opportunity to win free treatment for varicose veins or knee pain if they win the conference quiz, subject to approved contest terms, clinical assessment and medical eligibility.</p>
+          <div class="conference-quiz-intro">
+            <p class="conference-eyebrow">CONFERENCE QUIZ</p>
+            <h2 id="conference-quiz-heading">BnG CON 2026 – Medical Quiz</h2>
+            <p class="conference-quiz-subtitle">Test Your Knowledge</p>
+            <p class="conference-quiz-category">Category: <span>Varicose Veins</span></p>
+          </div>
+          <div class="conference-quiz-app" data-bng-quiz data-config-url="/data/bng-con-2026-quiz.json">
+            <div class="conference-quiz-start" data-quiz-start>
+              <p>Explore five educational questions on varicose veins.</p>
+              <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-start-button>Start Quiz</button>
+            </div>
+            <div class="conference-quiz-play" data-quiz-play hidden>
+              <div class="conference-quiz-progress-head"><span data-quiz-progress>Question 1 of 5</span><span data-quiz-category>Varicose Veins</span></div>
+              <div class="conference-quiz-progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><span data-quiz-progress-bar></span></div>
+              <div class="conference-quiz-question-wrap" data-quiz-question-wrap>
+                <p class="conference-quiz-question-number" data-quiz-question-number>Question 1</p>
+                <h3 data-quiz-question></h3>
+                <div class="conference-quiz-options" role="radiogroup" aria-label="Quiz answers" data-quiz-options></div>
+              </div>
+              <div class="conference-quiz-controls">
+                <button type="button" class="conference-quiz-button conference-quiz-button--secondary" data-quiz-previous>Previous</button>
+                <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-next>Next</button>
+                <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-submit hidden>Submit Quiz</button>
+              </div>
+            </div>
+            <div class="conference-quiz-result" data-quiz-result hidden>
+              <p class="conference-quiz-result-kicker">QUIZ COMPLETED!</p>
+              <h3>Quiz Completed!</h3>
+              <p class="conference-quiz-score" data-quiz-score>Your Score: 0/5</p>
+              <p class="conference-quiz-summary" data-quiz-summary></p>
+              <div class="conference-quiz-review" data-quiz-review></div>
+              <p class="conference-quiz-disclaimer">This quiz is for educational purposes only and does not provide medical diagnosis or medical advice.</p>
+              <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-retake>Retake Quiz</button>
+            </div>
+            <noscript><p class="conference-quiz-error">JavaScript is required to take this interactive quiz.</p></noscript>
+          </div>
         </div>
       </section>
       <section class="conference-legacy-section" id="conference-legacy" aria-labelledby="conference-legacy-heading">
@@ -1569,10 +1602,52 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-treatment-grid h3 { margin: 0 0 8px; color: var(--conference-navy); font-size: 20px; line-height: 1.25; }
   .conference-2026-page .conference-treatment-grid p { margin: 0; color: #49616c; line-height: 1.55; }
   .conference-2026-page .conference-medical-note { margin: 28px 0 0; padding: 16px 18px; border: 1px solid #ead6a6; border-radius: 12px; background: #fff9e9; color: #6b5520; font-size: 14px; line-height: 1.6; }
-  .conference-2026-page .conference-quiz-section { background: #fff; }
-  .conference-2026-page .conference-quiz-card { padding: 38px 44px; border-radius: 22px; background: linear-gradient(135deg, var(--conference-navy), #0b5367); color: #fff; }
-  .conference-2026-page .conference-quiz-card h2 { color: #fff; }
-  .conference-2026-page .conference-quiz-card p:not(.conference-eyebrow) { max-width: 760px; margin: 0; color: #e5f4f5; font-size: 17px; line-height: 1.7; }
+  .conference-2026-page .conference-quiz-section { padding: 78px 24px; background: #fff; }
+  .conference-2026-page #quiz [hidden] { display: none !important; }
+  .conference-2026-page .conference-quiz-card { padding: 42px; border: 1px solid #b9dcde; border-radius: 26px; background: linear-gradient(145deg, #f8fdfd 0%, #D9EFF1 100%); box-shadow: 0 18px 44px rgba(57, 98, 115, .12); color: #17354b; }
+  .conference-2026-page .conference-quiz-intro { max-width: 760px; margin-bottom: 28px; }
+  .conference-2026-page .conference-quiz-card h2 { margin: 0 0 10px; color: #17354b; }
+  .conference-2026-page .conference-quiz-subtitle { margin: 0 0 6px; color: #396273; font-size: 20px; font-weight: 700; line-height: 1.5; }
+  .conference-2026-page .conference-quiz-category { margin: 0; color: #527481; font-size: 15px; line-height: 1.5; }
+  .conference-2026-page .conference-quiz-category span { color: #396273; font-weight: 800; }
+  .conference-2026-page .conference-quiz-app { padding: 28px; border: 1px solid rgba(57, 98, 115, .22); border-radius: 20px; background: rgba(255, 255, 255, .76); box-shadow: 0 12px 28px rgba(57, 98, 115, .08); }
+  .conference-2026-page .conference-quiz-start { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .conference-2026-page .conference-quiz-start p { margin: 0; color: #396273; font-size: 17px; line-height: 1.6; }
+  .conference-2026-page .conference-quiz-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 10px; color: #396273; font-size: 14px; font-weight: 800; }
+  .conference-2026-page .conference-quiz-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: #d7e8e9; }
+  .conference-2026-page .conference-quiz-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: #396273; transition: width .35s ease; }
+  .conference-2026-page .conference-quiz-question-wrap { padding: 28px 0 10px; opacity: 1; transform: translateY(0); transition: opacity .2s ease, transform .2s ease; }
+  .conference-2026-page .conference-quiz-question-wrap.is-changing { opacity: 0; transform: translateY(8px); }
+  .conference-2026-page .conference-quiz-question-number { margin: 0 0 8px; color: #396273; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .conference-2026-page .conference-quiz-question-wrap h3 { max-width: 860px; margin: 0 0 22px; color: #17354b; font-size: clamp(22px, 3vw, 30px); line-height: 1.3; }
+  .conference-2026-page .conference-quiz-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .conference-2026-page .conference-quiz-option { display: flex; align-items: flex-start; gap: 13px; width: 100%; min-height: 64px; padding: 16px 18px; border: 1px solid #b9dcde; border-radius: 14px; background: #fff; color: #17354b; cursor: pointer; font: inherit; font-size: 17px; line-height: 1.45; text-align: left; transition: border-color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease; }
+  .conference-2026-page .conference-quiz-option:hover { border-color: #396273; box-shadow: 0 7px 16px rgba(57, 98, 115, .10); transform: translateY(-1px); }
+  .conference-2026-page .conference-quiz-option:focus-visible, .conference-2026-page .conference-quiz-button:focus-visible { outline: 3px solid rgba(57, 98, 115, .35); outline-offset: 3px; }
+  .conference-2026-page .conference-quiz-option.is-selected { border-color: #396273; background: #D9EFF1; box-shadow: inset 0 0 0 1px #396273; }
+  .conference-2026-page .conference-quiz-option-label { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #396273; color: #fff; font-size: 15px; font-weight: 800; }
+  .conference-2026-page .conference-quiz-option-copy { padding-top: 2px; font-size: 17px; line-height: 1.5; }
+  .conference-2026-page .conference-quiz-controls { display: flex; justify-content: flex-end; gap: 12px; margin-top: 26px; }
+  .conference-2026-page .conference-quiz-button { min-height: 46px; padding: 11px 22px; border: 1px solid #396273; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 800; line-height: 1.2; transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .conference-2026-page .conference-quiz-button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(57, 98, 115, .16); }
+  .conference-2026-page .conference-quiz-button--primary { background: #396273; color: #fff; }
+  .conference-2026-page .conference-quiz-button--primary:hover { background: #2d5362; }
+  .conference-2026-page .conference-quiz-button--secondary { background: #fff; color: #396273; }
+  .conference-2026-page .conference-quiz-button:disabled { opacity: .48; cursor: not-allowed; transform: none; box-shadow: none; }
+  .conference-2026-page .conference-quiz-result h3 { margin: 0 0 6px; color: #17354b; font-size: 30px; }
+  .conference-2026-page .conference-quiz-result-kicker { margin: 0 0 8px; color: #396273; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+  .conference-2026-page .conference-quiz-score { margin: 0 0 6px; color: #396273; font-size: 24px; font-weight: 800; }
+  .conference-2026-page .conference-quiz-summary { margin: 0 0 24px; color: #527481; font-size: 16px; }
+  .conference-2026-page .conference-quiz-review { display: grid; gap: 12px; margin-bottom: 24px; }
+  .conference-2026-page .conference-quiz-review-item { padding: 18px; border-left: 4px solid #396273; border-radius: 12px; background: #fff; box-shadow: 0 6px 16px rgba(57, 98, 115, .08); }
+  .conference-2026-page .conference-quiz-review-item.is-incorrect { border-left-color: #b45353; }
+  .conference-2026-page .conference-quiz-review-question { margin: 0 0 8px; color: #17354b; font-size: 17px; line-height: 1.45; }
+  .conference-2026-page .conference-quiz-review-result { margin: 0 0 6px; color: #396273; font-size: 13px; font-weight: 800; text-transform: uppercase; }
+  .conference-2026-page .conference-quiz-review-item.is-incorrect .conference-quiz-review-result { color: #9c3f3f; }
+  .conference-2026-page .conference-quiz-review-details, .conference-2026-page .conference-quiz-review-explanation { margin: 0 0 5px; color: #527481; font-size: 14px; line-height: 1.55; }
+  .conference-2026-page .conference-quiz-review-explanation { margin-bottom: 0; color: #396273; }
+  .conference-2026-page .conference-quiz-disclaimer { max-width: 780px; margin: 0 0 20px; color: #527481; font-size: 13px; line-height: 1.6; }
+  .conference-2026-page .conference-quiz-error { margin: 0; color: #9c3f3f; line-height: 1.6; }
   .conference-2026-page .conference-chairman-section { padding: 82px 24px 70px; border-top: 1px solid #d9e9ea; background: #fff; }
   .conference-2026-page .conference-chairman-inner { max-width: 1000px; }
   .conference-2026-page .conference-chairman-copy { max-width: 920px; }
@@ -1639,6 +1714,15 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-programme-section h2::after { display: block; margin-top: 14px; }
     .conference-2026-page .conference-treatment-grid { grid-template-columns: 1fr; }
     .conference-2026-page .conference-quiz-card { padding: 28px 22px; border-radius: 18px; }
+    .conference-2026-page .conference-quiz-app { padding: 20px 16px; border-radius: 16px; }
+    .conference-2026-page .conference-quiz-start { display: block; }
+    .conference-2026-page .conference-quiz-start p { margin-bottom: 18px; }
+    .conference-2026-page .conference-quiz-options { grid-template-columns: 1fr; }
+    .conference-2026-page .conference-quiz-option, .conference-2026-page .conference-quiz-option-copy { font-size: 16px; }
+    .conference-2026-page .conference-quiz-progress-head { align-items: flex-start; flex-direction: column; gap: 4px; }
+    .conference-2026-page .conference-quiz-controls { display: grid; grid-template-columns: 1fr 1fr; }
+    .conference-2026-page .conference-quiz-controls .conference-quiz-button:last-child { grid-column: 1 / -1; }
+    .conference-2026-page .conference-quiz-button { width: 100%; }
     .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-theme-section, .conference-2026-page #contact, .conference-2026-page .team-member-section { padding-right: 18px; padding-left: 18px; }
     .conference-2026-page .conference-theme-layout, .conference-2026-page #contact .get-in-touch-wrapper, .conference-2026-page #contact .conference-registration-card { grid-template-columns: 1fr; }
     .conference-2026-page .conference-theme-layout { gap: 28px; }
@@ -1656,6 +1740,7 @@ def customise_bng_con_2026(html):
 </style>
 '''
     html = html.replace('</head>', custom_css + '</head>', 1)
+    html = html.replace('</body>', '  <script src="/js/bng-con-2026-quiz.js" defer></script>\n</body>', 1)
     html = html.replace('__BNG_CON_2025_NAV__',
                         '<a href="/bng-con-2025" class="nav-dropdown-link w-dropdown-link">'
                         'BnG Con 2025</a>', 1)
@@ -2710,11 +2795,13 @@ def copy_static(assets):
                         dirs_exist_ok=True)
     # The appointment client reads this existing source-of-truth configuration
     # at runtime; publish it alongside the generated static assets.
-    appointment_config = os.path.join(SRC, "data", "appointment-config.json")
-    if os.path.isfile(appointment_config):
+    data_files = ("appointment-config.json", "bng-con-2026-quiz.json")
+    for data_filename in data_files:
+        data_file = os.path.join(SRC, "data", data_filename)
+        if not os.path.isfile(data_file):
+            continue
         os.makedirs(os.path.join(DIST, "data"), exist_ok=True)
-        shutil.copy2(appointment_config,
-                     os.path.join(DIST, "data", "appointment-config.json"))
+        shutil.copy2(data_file, os.path.join(DIST, "data", data_filename))
     assets.static_report = assets.repair_static_images(DIST)
     # Nothing else is copied in. Cloudflare deploys the generated dist/ assets;
     # package.json and the
