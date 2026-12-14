@@ -1392,19 +1392,13 @@ def customise_bng_con_2026(html):
               <h3>Quiz Coming Soon</h3>
               <p data-quiz-event-date>31 December 2026</p>
             </div>
-            <div class="conference-quiz-start" data-quiz-start hidden>
-              <div class="conference-quiz-start-copy">
-                <p>Explore five educational questions on varicose veins.</p>
-                <p class="conference-quiz-privacy-note">Your completed response will be saved securely for conference administration.</p>
-              </div>
-              <div class="conference-quiz-participant-fields">
-                <label>Participant Name<input type="text" data-quiz-participant-name autocomplete="name" maxlength="120" placeholder="Enter your name"></label>
-                <label>Registration ID or mobile number <span>(optional)</span><input type="text" data-quiz-registration-id autocomplete="tel" maxlength="40" placeholder="Enter ID or mobile"></label>
-                <p class="conference-quiz-submit-status" data-quiz-start-status aria-live="polite"></p>
-              </div>
-              <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-start-button>Start Quiz</button>
-            </div>
             <div class="conference-quiz-play" data-quiz-play hidden>
+              <div class="conference-quiz-participant-fields">
+                <label>Participant Name<input type="text" data-quiz-participant-name autocomplete="name" maxlength="120" placeholder="Enter your name" required></label>
+                <label>Registration ID or mobile number <span>(optional)</span><input type="text" data-quiz-registration-id autocomplete="tel" maxlength="40" placeholder="Enter ID or mobile"></label>
+                <p class="conference-quiz-privacy-note">Your completed response will be saved securely for conference administration.</p>
+                <p class="conference-quiz-submit-status" data-quiz-participant-status aria-live="polite"></p>
+              </div>
               <div class="conference-quiz-progress-head"><span data-quiz-progress>Question 1 of 5</span><span data-quiz-category>Varicose Veins</span></div>
               <div class="conference-quiz-progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><span data-quiz-progress-bar></span></div>
               <div class="conference-quiz-question-wrap" data-quiz-question-wrap>
@@ -1634,10 +1628,12 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-quiz-start-copy { display: grid; gap: 8px; min-width: 220px; }
   .conference-2026-page .conference-quiz-privacy-note { color: #527481 !important; font-size: 13px !important; }
   .conference-2026-page .conference-quiz-participant-fields { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 10px; min-width: min(100%, 410px); }
+  .conference-2026-page .conference-quiz-play .conference-quiz-participant-fields { margin-bottom: 24px; padding: 16px; border: 1px solid #b9dcde; border-radius: 14px; background: rgba(217, 239, 241, .52); }
   .conference-2026-page .conference-quiz-participant-fields label { display: grid; gap: 5px; color: #396273; font-size: 12px; font-weight: 800; line-height: 1.3; }
   .conference-2026-page .conference-quiz-participant-fields label span { color: #527481; font-weight: 400; }
   .conference-2026-page .conference-quiz-participant-fields input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9dcde; border-radius: 10px; background: #fff; color: #17354b; font: inherit; font-size: 14px; }
   .conference-2026-page .conference-quiz-submit-status { grid-column: 1 / -1; min-height: 18px; margin: 0; color: #9c3f3f; font-size: 13px; line-height: 1.45; }
+  .conference-2026-page .conference-quiz-play .conference-quiz-privacy-note { grid-column: 1 / -1; margin: 0; }
   .conference-2026-page .conference-quiz-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 10px; color: #396273; font-size: 14px; font-weight: 800; }
   .conference-2026-page .conference-quiz-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: #d7e8e9; }
   .conference-2026-page .conference-quiz-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: #396273; transition: width .35s ease; }

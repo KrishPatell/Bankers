@@ -8,8 +8,6 @@
     var configUrl = app.getAttribute("data-config-url");
     var statusPanel = app.querySelector("[data-quiz-status]");
     var statusDate = app.querySelector("[data-quiz-event-date]");
-    var startPanel = app.querySelector("[data-quiz-start]");
-    var startButton = app.querySelector("[data-quiz-start-button]");
     var playPanel = app.querySelector("[data-quiz-play]");
     var resultPanel = app.querySelector("[data-quiz-result]");
     var questionWrap = app.querySelector("[data-quiz-question-wrap]");
@@ -24,7 +22,7 @@
     var submitButton = app.querySelector("[data-quiz-submit]");
     var participantName = app.querySelector("[data-quiz-participant-name]");
     var registrationId = app.querySelector("[data-quiz-registration-id]");
-    var startStatus = app.querySelector("[data-quiz-start-status]");
+    var participantStatus = app.querySelector("[data-quiz-participant-status]");
     var submitStatus = app.querySelector("[data-quiz-submit-status]");
     var scoreText = app.querySelector("[data-quiz-score]");
     var summary = app.querySelector("[data-quiz-summary]");
@@ -110,16 +108,14 @@
     function showStart() {
       quizIsActive = true;
       setPanel(statusPanel, false);
-      setPanel(startPanel, true);
-      setPanel(playPanel, false);
+      setPanel(playPanel, true);
       setPanel(resultPanel, false);
-      if (startStatus) startStatus.textContent = "";
+      renderQuestion();
     }
 
     function showComingSoon() {
       quizIsActive = false;
       setPanel(statusPanel, true);
-      setPanel(startPanel, false);
       setPanel(playPanel, false);
       setPanel(resultPanel, false);
     }
@@ -127,7 +123,6 @@
     function showPlay() {
       quizIsActive = true;
       setPanel(statusPanel, false);
-      setPanel(startPanel, false);
       setPanel(playPanel, true);
       setPanel(resultPanel, false);
       renderQuestion();
@@ -168,6 +163,14 @@
 
     function submitQuiz() {
       if (state.submitting || !config) return;
+      var name = participantName ? participantName.value.trim() : state.participantName;
+      if (name.length < 2) {
+        if (participantStatus) participantStatus.textContent = "Please enter your name before submitting the quiz.";
+        if (participantName) participantName.focus();
+        return;
+      }
+      state.participantName = name;
+      state.registrationId = registrationId ? registrationId.value.trim() : state.registrationId;
       state.submitting = true;
       submitButton.disabled = true;
       if (submitStatus) submitStatus.textContent = "Saving your response…";
@@ -198,7 +201,6 @@
         .then(function (resultData) {
           state.submitted = true;
           renderReview(resultData);
-          setPanel(startPanel, false);
           setPanel(playPanel, false);
           setPanel(resultPanel, true);
         })
@@ -219,24 +221,8 @@
       state.submitting = false;
       state.startedAt = Date.now();
       state.submissionId = newSubmissionId();
+      if (participantStatus) participantStatus.textContent = "";
       if (submitStatus) submitStatus.textContent = "";
-      showPlay();
-    }
-
-    function beginQuiz() {
-      var name = participantName ? participantName.value.trim() : "";
-      if (name.length < 2) {
-        if (startStatus) startStatus.textContent = "Please enter your name before starting the quiz.";
-        if (participantName) participantName.focus();
-        return;
-      }
-      state.participantName = name;
-      state.registrationId = registrationId ? registrationId.value.trim() : "";
-      state.currentIndex = 0;
-      state.answers = config.questions.map(function () { return null; });
-      state.submitted = false;
-      state.startedAt = Date.now();
-      state.submissionId = newSubmissionId();
       showPlay();
     }
 
@@ -247,7 +233,6 @@
     function bindEvents() {
       if (eventsBound) return;
       eventsBound = true;
-      startButton.addEventListener("click", beginQuiz);
       retakeButton.addEventListener("click", resetQuiz);
       previousButton.addEventListener("click", function () {
         if (state.currentIndex > 0) {
@@ -295,6 +280,8 @@
             state.currentIndex = 0;
             state.answers = config.questions.map(function () { return null; });
             state.submitted = false;
+            state.startedAt = Date.now();
+            state.submissionId = newSubmissionId();
             showStart();
           }
         } else {
