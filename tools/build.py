@@ -1264,6 +1264,26 @@ def customise_bng_con_2026(html):
         html, count=1, flags=re.S)
 
     editorial = '''
+      <section class="conference-pamphlet-section" aria-labelledby="conference-pamphlet-heading">
+        <div class="conference-section-inner conference-pamphlet-inner">
+          <div class="conference-pamphlet-copy">
+            <p class="conference-eyebrow">CONFERENCE PAMPHLET</p>
+            <h2 id="conference-pamphlet-heading">BnG Con 2026</h2>
+            <p>Download the complete conference pamphlet for the Chairman’s Message, speakers and scientific programme.</p>
+            <a class="conference-pamphlet-download" href="/documents/bng-con-2026-pamphlet.pdf" download>
+              Download pamphlet <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div class="conference-pamphlet-preview" aria-label="BnG Con 2026 pamphlet preview">
+            <a href="/documents/bng-con-2026-pamphlet.pdf" target="_blank" rel="noopener" aria-label="Open the BnG Con 2026 pamphlet">
+              <img src="/images/bng-con-2026-pamphlet-page-1.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 1 showing the Chairman’s Message">
+            </a>
+            <a href="/documents/bng-con-2026-pamphlet.pdf" target="_blank" rel="noopener" aria-label="Open the BnG Con 2026 pamphlet">
+              <img src="/images/bng-con-2026-pamphlet-page-2.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 2 showing the scientific programme and conference details">
+            </a>
+          </div>
+        </div>
+      </section>
       <section class="conference-chairman-section" aria-labelledby="conference-chairman-heading">
         <div class="conference-section-inner conference-chairman-inner">
           <p class="conference-eyebrow">CHAIRMAN’S MESSAGE</p>
@@ -1568,6 +1588,17 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-qr-card img { display: block; width: 188px; height: 188px; padding: 10px; border: 1px solid #e1eeee; border-radius: 14px; background: #fff; box-shadow: 0 6px 16px rgba(16, 40, 61, .08); image-rendering: pixelated; }
   .conference-2026-page .conference-qr-card p:not(.conference-qr-label) { max-width: 270px; margin: 0; color: #49616c; font-size: 14px; line-height: 1.5; }
   .conference-2026-page .conference-qr-card > a { color: var(--conference-teal); font-size: 14px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+  .conference-2026-page .conference-pamphlet-section { padding: 58px 24px; border-top: 1px solid #d9e9ea; border-bottom: 1px solid #d9e9ea; background: linear-gradient(135deg, #edf7f7 0%, #f7fbfb 100%); }
+  .conference-2026-page .conference-pamphlet-inner { display: grid; grid-template-columns: minmax(240px, .72fr) minmax(0, 1.28fr); gap: 34px; align-items: center; max-width: 1120px; padding: 28px; border: 1px solid #c9e1e3; border-radius: 26px; background: rgba(255, 255, 255, .92); box-shadow: 0 18px 42px rgba(16, 40, 61, .10); }
+  .conference-2026-page .conference-pamphlet-copy h2 { margin: 0 0 14px; color: var(--conference-navy); font-size: clamp(30px, 4vw, 46px); line-height: 1.08; }
+  .conference-2026-page .conference-pamphlet-copy > p:not(.conference-eyebrow) { max-width: 360px; margin: 0 0 22px; color: #49616c; font-size: 16px; line-height: 1.65; }
+  .conference-2026-page .conference-pamphlet-download { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 12px 20px; border-radius: 999px; background: var(--conference-teal); color: #fff; font-size: 15px; font-weight: 800; text-decoration: none; box-shadow: 0 10px 22px rgba(0, 104, 123, .20); transition: background .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .conference-2026-page .conference-pamphlet-download:hover, .conference-2026-page .conference-pamphlet-download:focus-visible { background: var(--conference-navy); transform: translateY(-1px); box-shadow: 0 12px 26px rgba(16, 40, 61, .18); }
+  .conference-2026-page .conference-pamphlet-download span { font-size: 21px; line-height: 1; }
+  .conference-2026-page .conference-pamphlet-preview { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .conference-2026-page .conference-pamphlet-preview a { display: block; overflow: hidden; border: 1px solid #c9e1e3; border-radius: 16px; background: #eaf5f5; box-shadow: 0 10px 24px rgba(16, 40, 61, .10); }
+  .conference-2026-page .conference-pamphlet-preview img { display: block; width: 100%; height: auto; aspect-ratio: 1192 / 839; object-fit: cover; transition: transform .25s ease; }
+  .conference-2026-page .conference-pamphlet-preview a:hover img, .conference-2026-page .conference-pamphlet-preview a:focus-visible img { transform: scale(1.025); }
   .conference-2026-page .conference-chairman-section, .conference-2026-page .conference-programme-section, .conference-2026-page .conference-treatments-section, .conference-2026-page .conference-quiz-section { padding: 82px 24px; background: #f7fbfb; }
   .conference-2026-page .conference-chairman-section { background: #fff; }
   .conference-2026-page .conference-chairman-inner { max-width: 920px; }
@@ -1722,6 +1753,9 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-video-socials { gap: 14px; }
     .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
     .conference-2026-page .conference-registration-qrs { grid-template-columns: 1fr; max-width: 330px; }
+    .conference-2026-page .conference-pamphlet-section { padding: 48px 18px; }
+    .conference-2026-page .conference-pamphlet-inner { grid-template-columns: 1fr; gap: 26px; padding: 22px; border-radius: 20px; }
+    .conference-2026-page .conference-pamphlet-copy > p:not(.conference-eyebrow) { max-width: none; }
     .conference-2026-page .conference-editorial-section, .conference-2026-page .conference-legacy-section, .conference-2026-page .conference-status-section { padding: 64px 18px; }
     .conference-2026-page .conference-about-copy, .conference-2026-page .conference-highlights, .conference-2026-page .conference-legacy-grid { grid-template-columns: 1fr; }
     .conference-2026-page .conference-highlights { gap: 28px; padding: 28px 22px; border-radius: 18px; }
