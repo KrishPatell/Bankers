@@ -1387,8 +1387,21 @@ def customise_bng_con_2026(html):
             <p class="conference-quiz-category">Category: <span>Varicose Veins</span></p>
           </div>
           <div class="conference-quiz-app" data-bng-quiz data-config-url="/data/bng-con-2026-quiz.json">
-            <div class="conference-quiz-start" data-quiz-start>
-              <p>Explore five educational questions on varicose veins.</p>
+            <div class="conference-quiz-status" data-quiz-status>
+              <p class="conference-quiz-status-label">QUIZ COMING SOON</p>
+              <h3>Quiz Coming Soon</h3>
+              <p data-quiz-event-date>31 December 2026</p>
+            </div>
+            <div class="conference-quiz-start" data-quiz-start hidden>
+              <div class="conference-quiz-start-copy">
+                <p>Explore five educational questions on varicose veins.</p>
+                <p class="conference-quiz-privacy-note">Your completed response will be saved securely for conference administration.</p>
+              </div>
+              <div class="conference-quiz-participant-fields">
+                <label>Participant Name<input type="text" data-quiz-participant-name autocomplete="name" maxlength="120" placeholder="Enter your name"></label>
+                <label>Registration ID or mobile number <span>(optional)</span><input type="text" data-quiz-registration-id autocomplete="tel" maxlength="40" placeholder="Enter ID or mobile"></label>
+                <p class="conference-quiz-submit-status" data-quiz-start-status aria-live="polite"></p>
+              </div>
               <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-start-button>Start Quiz</button>
             </div>
             <div class="conference-quiz-play" data-quiz-play hidden>
@@ -1404,6 +1417,7 @@ def customise_bng_con_2026(html):
                 <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-next>Next</button>
                 <button type="button" class="conference-quiz-button conference-quiz-button--primary" data-quiz-submit hidden>Submit Quiz</button>
               </div>
+              <p class="conference-quiz-submit-status" data-quiz-submit-status aria-live="polite"></p>
             </div>
             <div class="conference-quiz-result" data-quiz-result hidden>
               <p class="conference-quiz-result-kicker">QUIZ COMPLETED!</p>
@@ -1611,8 +1625,19 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-quiz-category { margin: 0; color: #527481; font-size: 15px; line-height: 1.5; }
   .conference-2026-page .conference-quiz-category span { color: #396273; font-weight: 800; }
   .conference-2026-page .conference-quiz-app { padding: 28px; border: 1px solid rgba(57, 98, 115, .22); border-radius: 20px; background: rgba(255, 255, 255, .76); box-shadow: 0 12px 28px rgba(57, 98, 115, .08); }
+  .conference-2026-page .conference-quiz-status { display: grid; gap: 8px; padding: 28px; border: 1px solid #b9dcde; border-radius: 16px; background: #fff; text-align: center; }
+  .conference-2026-page .conference-quiz-status-label { margin: 0; color: #d84a4a; font-size: 12px; font-weight: 800; letter-spacing: .14em; }
+  .conference-2026-page .conference-quiz-status h3 { margin: 0; color: #17354b; font-size: 26px; line-height: 1.25; }
+  .conference-2026-page .conference-quiz-status p:last-child { margin: 0; color: #396273; font-size: 18px; font-weight: 800; line-height: 1.45; }
   .conference-2026-page .conference-quiz-start { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .conference-2026-page .conference-quiz-start p { margin: 0; color: #396273; font-size: 17px; line-height: 1.6; }
+  .conference-2026-page .conference-quiz-start-copy { display: grid; gap: 8px; min-width: 220px; }
+  .conference-2026-page .conference-quiz-privacy-note { color: #527481 !important; font-size: 13px !important; }
+  .conference-2026-page .conference-quiz-participant-fields { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 10px; min-width: min(100%, 410px); }
+  .conference-2026-page .conference-quiz-participant-fields label { display: grid; gap: 5px; color: #396273; font-size: 12px; font-weight: 800; line-height: 1.3; }
+  .conference-2026-page .conference-quiz-participant-fields label span { color: #527481; font-weight: 400; }
+  .conference-2026-page .conference-quiz-participant-fields input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #b9dcde; border-radius: 10px; background: #fff; color: #17354b; font: inherit; font-size: 14px; }
+  .conference-2026-page .conference-quiz-submit-status { grid-column: 1 / -1; min-height: 18px; margin: 0; color: #9c3f3f; font-size: 13px; line-height: 1.45; }
   .conference-2026-page .conference-quiz-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 10px; color: #396273; font-size: 14px; font-weight: 800; }
   .conference-2026-page .conference-quiz-progress-track { height: 8px; overflow: hidden; border-radius: 999px; background: #d7e8e9; }
   .conference-2026-page .conference-quiz-progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: #396273; transition: width .35s ease; }
@@ -1628,7 +1653,8 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-quiz-option-label { display: grid; flex: 0 0 30px; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #396273; color: #fff; font-size: 15px; font-weight: 800; }
   .conference-2026-page .conference-quiz-option-copy { padding-top: 2px; font-size: 17px; line-height: 1.5; }
   .conference-2026-page .conference-quiz-controls { display: flex; justify-content: flex-end; gap: 12px; margin-top: 26px; }
-  .conference-2026-page .conference-quiz-button { min-height: 46px; padding: 11px 22px; border: 1px solid #396273; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 800; line-height: 1.2; transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .conference-2026-page .conference-quiz-button { min-height: 46px; padding: 11px 22px; border: 1px solid #396273; border-radius: 999px; cursor: pointer; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease; }
+  .conference-2026-page .conference-quiz-controls .conference-quiz-button { min-width: 128px; font-size: 20px !important; }
   .conference-2026-page .conference-quiz-button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(57, 98, 115, .16); }
   .conference-2026-page .conference-quiz-button--primary { background: #396273; color: #fff; }
   .conference-2026-page .conference-quiz-button--primary:hover { background: #2d5362; }
@@ -1715,8 +1741,13 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-treatment-grid { grid-template-columns: 1fr; }
     .conference-2026-page .conference-quiz-card { padding: 28px 22px; border-radius: 18px; }
     .conference-2026-page .conference-quiz-app { padding: 20px 16px; border-radius: 16px; }
+    .conference-2026-page .conference-quiz-status { padding: 24px 16px; }
+    .conference-2026-page .conference-quiz-status h3 { font-size: 22px; }
     .conference-2026-page .conference-quiz-start { display: block; }
     .conference-2026-page .conference-quiz-start p { margin-bottom: 18px; }
+    .conference-2026-page .conference-quiz-start-copy { margin-bottom: 18px; }
+    .conference-2026-page .conference-quiz-participant-fields { grid-template-columns: 1fr; min-width: 0; margin-bottom: 18px; }
+    .conference-2026-page .conference-quiz-participant-fields .conference-quiz-submit-status { margin-bottom: 0; }
     .conference-2026-page .conference-quiz-options { grid-template-columns: 1fr; }
     .conference-2026-page .conference-quiz-option, .conference-2026-page .conference-quiz-option-copy { font-size: 16px; }
     .conference-2026-page .conference-quiz-progress-head { align-items: flex-start; flex-direction: column; gap: 4px; }

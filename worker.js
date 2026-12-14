@@ -1,5 +1,6 @@
 import { youtubeFeed } from "./api/youtube.js";
 import { googleReviewsFeed } from "./api/google-reviews.js";
+import { submitQuiz } from "./api/bng-con-2026-quiz.js";
 import {
   APPOINTMENT_CITIES,
   APPOINTMENT_DISEASES,
@@ -234,6 +235,7 @@ export default {
     }
     if (url.pathname === "/api/youtube-feed") return youtubeFeed(request, env);
     if (url.pathname === "/api/google-reviews") return googleReviewsFeed(request, env);
+    if (url.pathname === "/api/bng-con-2026-quiz-submit") return submitQuiz(request, env);
     if (url.pathname === "/api/contact") return contact(request, env);
     if (url.pathname.endsWith("/") && CANONICAL_DIRECTORY_LISTINGS.has(url.pathname.slice(0, -1))) {
       url.pathname = url.pathname.slice(0, -1);

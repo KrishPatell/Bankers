@@ -6,6 +6,8 @@
     if (!app) return;
 
     var configUrl = app.getAttribute("data-config-url");
+    var statusPanel = app.querySelector("[data-quiz-status]");
+    var statusDate = app.querySelector("[data-quiz-event-date]");
     var startPanel = app.querySelector("[data-quiz-start]");
     var startButton = app.querySelector("[data-quiz-start-button]");
     var playPanel = app.querySelector("[data-quiz-play]");
@@ -20,12 +22,27 @@
     var previousButton = app.querySelector("[data-quiz-previous]");
     var nextButton = app.querySelector("[data-quiz-next]");
     var submitButton = app.querySelector("[data-quiz-submit]");
+    var participantName = app.querySelector("[data-quiz-participant-name]");
+    var registrationId = app.querySelector("[data-quiz-registration-id]");
+    var startStatus = app.querySelector("[data-quiz-start-status]");
+    var submitStatus = app.querySelector("[data-quiz-submit-status]");
     var scoreText = app.querySelector("[data-quiz-score]");
     var summary = app.querySelector("[data-quiz-summary]");
     var review = app.querySelector("[data-quiz-review]");
     var retakeButton = app.querySelector("[data-quiz-retake]");
     var config = null;
-    var state = { currentIndex: 0, answers: [], submitted: false };
+    var state = {
+      currentIndex: 0,
+      answers: [],
+      submitted: false,
+      submitting: false,
+      participantName: "",
+      registrationId: "",
+      startedAt: 0,
+      submissionId: "",
+    };
+    var quizIsActive = false;
+    var eventsBound = false;
 
     function setPanel(panel, visible) {
       if (panel) panel.hidden = !visible;
@@ -91,36 +108,53 @@
     }
 
     function showStart() {
+      quizIsActive = true;
+      setPanel(statusPanel, false);
       setPanel(startPanel, true);
+      setPanel(playPanel, false);
+      setPanel(resultPanel, false);
+      if (startStatus) startStatus.textContent = "";
+    }
+
+    function showComingSoon() {
+      quizIsActive = false;
+      setPanel(statusPanel, true);
+      setPanel(startPanel, false);
       setPanel(playPanel, false);
       setPanel(resultPanel, false);
     }
 
     function showPlay() {
+      quizIsActive = true;
+      setPanel(statusPanel, false);
       setPanel(startPanel, false);
       setPanel(playPanel, true);
       setPanel(resultPanel, false);
       renderQuestion();
     }
 
-    function renderReview() {
-      var score = 0;
+    function newSubmissionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return String(Date.now()) + "-" + Math.random().toString(36).slice(2, 14);
+    }
+
+    function renderReview(resultData) {
       var total = config.questions.length;
       review.textContent = "";
 
-      config.questions.forEach(function (question, index) {
-        var answer = state.answers[index];
-        var correct = answer === question.correctOption;
-        if (correct) score += 1;
+      resultData.review.forEach(function (reviewItem, index) {
+        var question = config.questions[index];
+        var answer = reviewItem.selectedOption;
+        var correct = reviewItem.correct === true;
 
         var item = createElement("article", "conference-quiz-review-item " + (correct ? "is-correct" : "is-incorrect"));
         var heading = createElement("h4", "conference-quiz-review-question", "Question " + (index + 1) + ": " + question.question);
         var result = createElement("p", "conference-quiz-review-result", correct ? "Correct" : "Incorrect");
         var answerText = question.options.find(function (option) { return option.id === answer; });
-        var correctText = question.options.find(function (option) { return option.id === question.correctOption; });
+        var correctText = question.options.find(function (option) { return option.id === reviewItem.correctOption; });
         var details = createElement("p", "conference-quiz-review-details");
         details.appendChild(document.createTextNode("Your answer: " + (answerText ? answerText.id + ". " + answerText.text : "Not answered") + " · Correct answer: " + correctText.id + ". " + correctText.text));
-        var explanation = createElement("p", "conference-quiz-review-explanation", question.explanation);
+        var explanation = createElement("p", "conference-quiz-review-explanation", reviewItem.explanation);
         item.appendChild(heading);
         item.appendChild(result);
         item.appendChild(details);
@@ -128,37 +162,92 @@
         review.appendChild(item);
       });
 
-      var incorrect = total - score;
-      var percentage = Math.round((score / total) * 100);
-      scoreText.textContent = "Your Score: " + score + "/" + total;
-      summary.textContent = "Correct: " + score + " · Incorrect: " + incorrect + " · Percentage: " + percentage + "%";
+      scoreText.textContent = "Your Score: " + resultData.totalScore + "/" + total;
+      summary.textContent = "Correct: " + resultData.correctAnswers + " · Incorrect: " + resultData.incorrectAnswers + " · Percentage: " + resultData.percentage + "%";
     }
 
     function submitQuiz() {
-      state.submitted = true;
-      renderReview();
-      setPanel(startPanel, false);
-      setPanel(playPanel, false);
-      setPanel(resultPanel, true);
+      if (state.submitting || !config) return;
+      state.submitting = true;
+      submitButton.disabled = true;
+      if (submitStatus) submitStatus.textContent = "Saving your response…";
+      var completionTime = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
+      var submissionId = state.submissionId || newSubmissionId();
+      var payload = {
+        participantName: state.participantName,
+        registrationId: state.registrationId,
+        category: config.category,
+        answers: state.answers,
+        completionTime: completionTime,
+        submissionId: submissionId,
+      };
+      state.submissionId = submissionId;
+
+      fetch("/api/bng-con-2026-quiz-submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": submissionId },
+        body: JSON.stringify(payload),
+      })
+        .then(function (response) {
+          return response.json().catch(function () { return {}; }).then(function (data) {
+            if (!response.ok || !data.ok) throw new Error(data.error || "We could not save your quiz response.");
+            if (data.duplicate) throw new Error("This quiz response was already saved.");
+            return data;
+          });
+        })
+        .then(function (resultData) {
+          state.submitted = true;
+          renderReview(resultData);
+          setPanel(startPanel, false);
+          setPanel(playPanel, false);
+          setPanel(resultPanel, true);
+        })
+        .catch(function (error) {
+          if (submitStatus) submitStatus.textContent = error.message;
+        })
+        .finally(function () {
+          state.submitting = false;
+          submitButton.disabled = false;
+          if (submitStatus && state.submitted) submitStatus.textContent = "";
+        });
     }
 
     function resetQuiz() {
       state.currentIndex = 0;
       state.answers = config.questions.map(function () { return null; });
       state.submitted = false;
+      state.submitting = false;
+      state.startedAt = Date.now();
+      state.submissionId = newSubmissionId();
+      if (submitStatus) submitStatus.textContent = "";
+      showPlay();
+    }
+
+    function beginQuiz() {
+      var name = participantName ? participantName.value.trim() : "";
+      if (name.length < 2) {
+        if (startStatus) startStatus.textContent = "Please enter your name before starting the quiz.";
+        if (participantName) participantName.focus();
+        return;
+      }
+      state.participantName = name;
+      state.registrationId = registrationId ? registrationId.value.trim() : "";
+      state.currentIndex = 0;
+      state.answers = config.questions.map(function () { return null; });
+      state.submitted = false;
+      state.startedAt = Date.now();
+      state.submissionId = newSubmissionId();
       showPlay();
     }
 
     function showError() {
-      startPanel.textContent = "";
-      startPanel.appendChild(createElement("p", "conference-quiz-error", "The quiz is temporarily unavailable. Please try again later."));
-      setPanel(startPanel, true);
-      setPanel(playPanel, false);
-      setPanel(resultPanel, false);
+      showComingSoon();
     }
 
     function bindEvents() {
-      startButton.addEventListener("click", showPlay);
+      if (eventsBound) return;
+      eventsBound = true;
+      startButton.addEventListener("click", beginQuiz);
       retakeButton.addEventListener("click", resetQuiz);
       previousButton.addEventListener("click", function () {
         if (state.currentIndex > 0) {
@@ -185,7 +274,10 @@
       });
     }
 
-    fetch(configUrl, { credentials: "same-origin" })
+    function loadConfig() {
+      var separator = configUrl.indexOf("?") === -1 ? "?" : "&";
+      var requestUrl = configUrl + separator + "v=" + Date.now();
+      return fetch(requestUrl, { credentials: "same-origin", cache: "no-store" })
       .then(function (response) {
         if (!response.ok) throw new Error("Quiz configuration unavailable");
         return response.json();
@@ -195,12 +287,31 @@
           throw new Error("Invalid quiz configuration");
         }
         config = loadedConfig;
-        state.answers = config.questions.map(function () { return null; });
+        if (statusDate && config.eventDate) statusDate.textContent = config.eventDate;
         progressCategory.textContent = config.category;
         bindEvents();
-        showStart();
-      })
-      .catch(showError);
+        if (config.isActive === true) {
+          if (!quizIsActive) {
+            state.currentIndex = 0;
+            state.answers = config.questions.map(function () { return null; });
+            state.submitted = false;
+            showStart();
+          }
+        } else {
+          state.currentIndex = 0;
+          state.answers = config.questions.map(function () { return null; });
+          state.submitted = false;
+          showComingSoon();
+        }
+      });
+    }
+
+    loadConfig().catch(showError);
+    window.setInterval(function () {
+      loadConfig().catch(function () {
+        // Keep the visible locked state or active quiz usable if a poll fails.
+      });
+    }, 30000);
   }
 
   if (document.readyState === "loading") {

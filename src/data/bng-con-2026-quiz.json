@@ -2,6 +2,8 @@
   "title": "BnG CON 2026 – Medical Quiz",
   "subtitle": "Test Your Knowledge",
   "category": "Varicose Veins",
+  "isActive": true,
+  "eventDate": "31 December 2026",
   "questions": [
     {
       "question": "Which is a traditional surgical treatment for varicose veins?",
