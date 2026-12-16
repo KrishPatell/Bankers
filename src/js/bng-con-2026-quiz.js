@@ -157,36 +157,139 @@
         review.appendChild(item);
       });
 
-      scoreText.textContent = "Your Score: " + resultData.totalScore + "/" + total;
-      summary.textContent = "Correct: " + resultData.correctAnswers + " · Incorrect: " + resultData.incorrectAnswers + " · Percentage: " + resultData.percentage + "%";
+      scoreText.textContent = "Provisional Score: " + resultData.totalScore + "/" + total;
+      summary.textContent = "Correct: " + resultData.correctAnswers + " · Incorrect: " + resultData.incorrectAnswers + " · Provisional Percentage: " + resultData.percentage + "%";
+    }
+
+    function readParticipantDetails() {
+      var name = participantName ? String(participantName.value || "").trim() : String(state.participantName || "").trim();
+      var identifier = registrationId ? String(registrationId.value || "").trim() : String(state.registrationId || "").trim();
+      return { name: name, registrationId: identifier };
+    }
+
+    function validParticipantName(name) {
+      return name.length >= 2 && name.length <= 120;
+    }
+
+    function validMobileNumber(identifier) {
+      var digits = identifier.replace(/\D/g, "");
+      return /^[+()\-\s\d]{7,20}$/.test(identifier) && digits.length >= 7 && digits.length <= 15;
+    }
+
+    function syncParticipantDetails(clearErrors) {
+      var details = readParticipantDetails();
+      state.participantName = details.name;
+      state.registrationId = details.registrationId;
+      if (clearErrors && participantStatus) participantStatus.textContent = "";
+      return details;
+    }
+
+    function bindParticipantField(field) {
+      if (!field) return;
+      ["input", "change", "blur", "animationstart"].forEach(function (eventName) {
+        field.addEventListener(eventName, function () {
+          syncParticipantDetails(true);
+        });
+      });
+    }
+
+    function submittedAtIst() {
+      return new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      }).format(new Date()) + " IST";
+    }
+
+    function localQuizResult() {
+      var reviewData = config.questions.map(function (question, index) {
+        var selectedOption = state.answers[index];
+        var correctOption = question.correctOption;
+        return {
+          questionNumber: index + 1,
+          selectedOption: selectedOption,
+          correctOption: correctOption,
+          correct: selectedOption === correctOption,
+          explanation: question.explanation || "",
+        };
+      });
+      var correctAnswers = reviewData.filter(function (item) { return item.correct; }).length;
+      return {
+        correctAnswers: correctAnswers,
+        incorrectAnswers: config.questions.length - correctAnswers,
+        totalScore: correctAnswers,
+        percentage: Math.round((correctAnswers / config.questions.length) * 100),
+        review: reviewData,
+      };
+    }
+
+    function answerCopy(index, answer) {
+      var question = config.questions[index];
+      var option = question.options.find(function (item) { return item.id === answer; });
+      return option ? option.id + ". " + option.text : "Not answered";
+    }
+
+    function quizMessage(resultData, submittedAt, submissionId) {
+      var lines = [
+        "Source: BnG Con 2026 – Quiz Response",
+        "Participant Name: " + state.participantName,
+        "Mobile Number: " + state.registrationId,
+        "Quiz Category: " + config.category,
+        "",
+      ];
+      config.questions.forEach(function (_, index) {
+        lines.push("Question " + (index + 1) + " Selected Answer: " + answerCopy(index, state.answers[index]));
+      });
+      lines.push(
+        "",
+        "Provisional Total Score: " + resultData.totalScore + "/" + config.questions.length,
+        "Provisional Percentage: " + resultData.percentage + "%",
+        "Submission Date and Time (IST): " + submittedAt,
+        "Unique Submission ID: " + submissionId,
+        "Scoring note: Score is calculated in the browser because the existing /api/contact endpoint does not perform quiz scoring. Verify winners separately.",
+      );
+      return lines.join("\n");
     }
 
     function submitQuiz() {
       if (state.submitting || !config) return;
-      var name = participantName ? participantName.value.trim() : state.participantName;
-      if (name.length < 2) {
+      var details = syncParticipantDetails(false);
+      if (!validParticipantName(details.name)) {
         if (participantStatus) participantStatus.textContent = "Please enter your name before submitting the quiz.";
         if (participantName) participantName.focus();
         return;
       }
-      state.participantName = name;
-      state.registrationId = registrationId ? registrationId.value.trim() : state.registrationId;
+      if (!validMobileNumber(details.registrationId)) {
+        if (participantStatus) participantStatus.textContent = "Please enter a valid mobile number before submitting the quiz.";
+        if (registrationId) registrationId.focus();
+        return;
+      }
+      if (state.answers.some(function (answer) { return !answer; })) {
+        if (participantStatus) participantStatus.textContent = "Please answer every quiz question before submitting the quiz.";
+        return;
+      }
       state.submitting = true;
       submitButton.disabled = true;
       if (submitStatus) submitStatus.textContent = "Saving your response…";
-      var completionTime = Math.max(0, Math.round((Date.now() - state.startedAt) / 1000));
       var submissionId = state.submissionId || newSubmissionId();
+      var resultData = localQuizResult();
+      var submittedAt = submittedAtIst();
       var payload = {
-        participantName: state.participantName,
-        registrationId: state.registrationId,
-        category: config.category,
-        answers: state.answers,
-        completionTime: completionTime,
-        submissionId: submissionId,
+        Name: state.participantName,
+        "Phone-Number": state.registrationId,
+        Message: quizMessage(resultData, submittedAt, submissionId),
+        _form: "BnG Con 2026 – Quiz Response",
+        _page: document.title || "BnG Conference 2026",
+        _request_id: submissionId,
       };
       state.submissionId = submissionId;
 
-      fetch("/api/bng-con-2026-quiz-submit", {
+      fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Idempotency-Key": submissionId },
         body: JSON.stringify(payload),
@@ -194,11 +297,10 @@
         .then(function (response) {
           return response.json().catch(function () { return {}; }).then(function (data) {
             if (!response.ok || !data.ok) throw new Error(data.error || "We could not save your quiz response.");
-            if (data.duplicate) throw new Error("This quiz response was already saved.");
             return data;
           });
         })
-        .then(function (resultData) {
+        .then(function () {
           state.submitted = true;
           renderReview(resultData);
           setPanel(playPanel, false);
@@ -234,6 +336,8 @@
       if (eventsBound) return;
       eventsBound = true;
       retakeButton.addEventListener("click", resetQuiz);
+      bindParticipantField(participantName);
+      bindParticipantField(registrationId);
       previousButton.addEventListener("click", function () {
         if (state.currentIndex > 0) {
           state.currentIndex -= 1;
