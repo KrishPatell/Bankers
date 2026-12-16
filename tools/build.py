@@ -1258,7 +1258,7 @@ def customise_bng_con_2026(html):
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/events/1180027978050135/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
         '<img src="images/facebook.svg" width="34" height="34" loading="lazy" alt="Facebook"><span>Watch on Facebook</span></a>'
-        '<a class="conference-video-social-card" href="https://www.youtube.com/channel/UC6UCazRbcXgkVpIP6bhk74g" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on YouTube">'
+        '<a class="conference-video-social-card" href="https://www.youtube.com/watch?v=UOy3wxAr854" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on YouTube">'
         '<img src="images/mdi_youtube.svg" width="34" height="34" loading="lazy" alt="YouTube"><span>Watch on YouTube</span></a>'
         '</div>',
         html, count=1, flags=re.S)
@@ -1276,10 +1276,10 @@ def customise_bng_con_2026(html):
           </div>
           <div class="conference-pamphlet-preview" aria-label="BnG Con 2026 pamphlet preview">
             <a href="/documents/bng-con-2026-pamphlet.pdf" target="_blank" rel="noopener" aria-label="Open the BnG Con 2026 pamphlet">
-              <img src="/images/bng-con-2026-pamphlet-page-1.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 1 showing the Chairman’s Message">
+              <img src="/images/bng-con-2026-pamphlet-page-2.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 2 showing the scientific programme, conference details and speakers">
             </a>
             <a href="/documents/bng-con-2026-pamphlet.pdf" target="_blank" rel="noopener" aria-label="Open the BnG Con 2026 pamphlet">
-              <img src="/images/bng-con-2026-pamphlet-page-2.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 2 showing the scientific programme and conference details">
+              <img src="/images/bng-con-2026-pamphlet-page-1.jpg" width="1192" height="839" loading="lazy" alt="BnG Con 2026 pamphlet page 1 showing the Chairman’s Message">
             </a>
           </div>
         </div>
