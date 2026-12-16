@@ -1398,6 +1398,24 @@ def customise_bng_con_2026(html):
           <p class="conference-medical-note"><strong>Medical review note:</strong> Treatment suitability, availability and outcomes depend on individual clinical assessment. Emerging or procedure-specific claims require medical approval before publication.</p>
         </div>
       </section>
+      <section class="conference-reward-banner" aria-labelledby="conference-reward-heading">
+        <div class="conference-section-inner conference-reward-inner">
+          <div class="conference-reward-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" role="img" focusable="false">
+              <path d="M20 9h24v15c0 8-5.3 14-12 14s-12-6-12-14V9Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M20 15H9v6c0 7 5 12 12 12M44 15h11v6c0 7-5 12-12 12M32 38v10M23 55h18M26 48h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M32 15.5 34.4 20l5 .7-3.6 3.5.9 5-4.7-2.4-4.7 2.4.9-5-3.6-3.5 5-.7 2.4-4.5Z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div class="conference-reward-copy">
+            <p class="conference-reward-kicker">A special BnG Con 2026 opportunity</p>
+            <h2 id="conference-reward-heading">Answer Correctly &amp; Win <span>FREE TREATMENT!</span></h2>
+            <p class="conference-reward-focus">Varicose Veins <b>&amp;</b> Knee Pain</p>
+            <p class="conference-reward-description">Participate in the BnG Conference 2026 Medical Quiz, answer all questions correctly and get a chance to receive free treatment at Bankers Vascular Centre.</p>
+            <p class="conference-reward-disclaimer">Subject to medical eligibility, doctor’s evaluation and official offer terms and conditions.</p>
+          </div>
+        </div>
+      </section>
       <section class="conference-quiz-section" id="quiz" aria-labelledby="conference-quiz-heading">
         <div class="conference-section-inner conference-quiz-card">
           <div class="conference-quiz-intro">
@@ -1641,6 +1659,18 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-treatment-grid h3 { margin: 0 0 8px; color: var(--conference-navy); font-size: 20px; line-height: 1.25; }
   .conference-2026-page .conference-treatment-grid p { margin: 0; color: #49616c; line-height: 1.55; }
   .conference-2026-page .conference-medical-note { margin: 28px 0 0; padding: 16px 18px; border: 1px solid #ead6a6; border-radius: 12px; background: #fff9e9; color: #6b5520; font-size: 14px; line-height: 1.6; }
+   .conference-2026-page .conference-reward-banner { padding: 28px 24px 0; background: #fff; }
+   .conference-2026-page .conference-reward-inner { display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 26px; align-items: center; max-width: 1120px; padding: 28px 34px; border: 1px solid #a8d6d9; border-radius: 24px; background: linear-gradient(120deg, #D9EFF1 0%, #eefafb 62%, #fff 100%); box-shadow: 0 14px 34px rgba(57, 98, 115, .12); }
+   .conference-2026-page .conference-reward-icon { display: grid; width: 76px; height: 76px; place-items: center; border: 1px solid rgba(57, 98, 115, .20); border-radius: 22px; background: #396273; color: #fff; box-shadow: 0 10px 20px rgba(57, 98, 115, .18); transform: rotate(-3deg); }
+   .conference-2026-page .conference-reward-icon svg { width: 48px; height: 48px; }
+   .conference-2026-page .conference-reward-copy { min-width: 0; }
+   .conference-2026-page .conference-reward-kicker { margin: 0 0 7px; color: #396273; font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+   .conference-2026-page .conference-reward-copy h2 { margin: 0 0 8px; color: var(--conference-navy); font-size: clamp(27px, 3.2vw, 42px); line-height: 1.12; }
+   .conference-2026-page .conference-reward-copy h2 span { color: #c84652; }
+   .conference-2026-page .conference-reward-focus { display: inline-flex; align-items: center; gap: 9px; margin: 0 0 10px; padding: 7px 13px; border-radius: 999px; background: #396273; color: #fff; font-size: 16px; font-weight: 800; line-height: 1.2; }
+   .conference-2026-page .conference-reward-focus b { color: #f3d9a0; }
+   .conference-2026-page .conference-reward-description { max-width: 820px; margin: 0 0 8px; color: #36515d; font-size: 16px; line-height: 1.6; }
+   .conference-2026-page .conference-reward-disclaimer { margin: 0; color: #527481; font-size: 13px; font-style: italic; line-height: 1.5; }
   .conference-2026-page .conference-quiz-section { padding: 78px 24px; background: #fff; }
   .conference-2026-page #quiz [hidden] { display: none !important; }
   .conference-2026-page .conference-quiz-card { padding: 42px; border: 1px solid #b9dcde; border-radius: 26px; background: linear-gradient(145deg, #f8fdfd 0%, #D9EFF1 100%); box-shadow: 0 18px 44px rgba(57, 98, 115, .12); color: #17354b; }
@@ -1769,6 +1799,10 @@ def customise_bng_con_2026(html):
     .conference-2026-page .conference-programme-section h2 { display: block; }
     .conference-2026-page .conference-programme-section h2::after { display: block; margin-top: 14px; }
     .conference-2026-page .conference-treatment-grid { grid-template-columns: 1fr; }
+     .conference-2026-page .conference-reward-banner { padding: 20px 18px 0; }
+     .conference-2026-page .conference-reward-inner { grid-template-columns: 1fr; gap: 18px; padding: 24px 20px; border-radius: 20px; text-align: center; }
+     .conference-2026-page .conference-reward-icon { margin: 0 auto; }
+     .conference-2026-page .conference-reward-description { margin-right: auto; margin-left: auto; }
     .conference-2026-page .conference-quiz-card { padding: 28px 22px; border-radius: 18px; }
     .conference-2026-page .conference-quiz-app { padding: 20px 16px; border-radius: 16px; }
     .conference-2026-page .conference-quiz-status { padding: 24px 16px; }
