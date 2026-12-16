@@ -1,29 +1,29 @@
 const QUIZ_CATEGORY = "Varicose Veins";
-const QUESTION_KEYS = ["A", "B", "C", "D"];
+const QUIZ_RECIPIENT = "support@bng.thinkowl.com";
 const QUIZ_ANSWERS = [
   {
     correct: "D",
-    allowed: ["A", "B", "C", "D"],
+    options: { A: "VenaSeal glue", B: "Laser treatment", C: "Radiofrequency ablation", D: "Stripping and ligation" },
     explanation: "Stripping and ligation is a traditional surgical method that removes or ties off affected veins.",
   },
   {
     correct: "C",
-    allowed: ["A", "B", "C", "D"],
+    options: { A: "Laser treatment", B: "Radiofrequency ablation", C: "VenaSeal glue", D: "Stripping and ligation" },
     explanation: "VenaSeal uses a medical adhesive to close the vein rather than heat-based energy.",
   },
   {
     correct: "B",
-    allowed: ["A", "B"],
+    options: { A: "Yes", B: "No" },
     explanation: "No. Varicose veins can be associated with symptoms and underlying venous disease, so medical evaluation may be appropriate.",
   },
   {
     correct: "A",
-    allowed: ["A", "B"],
+    options: { A: "Yes", B: "No" },
     explanation: "Yes. Persistent leg pain should be assessed by a qualified clinician even when enlarged veins are not visible.",
   },
   {
     correct: "D",
-    allowed: ["A", "B", "C", "D"],
+    options: { A: "Increasing age only", B: "Previous leg injury only", C: "Neither age nor previous leg injury", D: "Both age and previous leg injury" },
     explanation: "Both increasing age and previous leg injury may contribute to the risk of developing varicose veins.",
   },
 ];
@@ -56,78 +56,12 @@ function clean(value, maxLength) {
   return String(value ?? "").trim().slice(0, maxLength);
 }
 
-function base64Url(value) {
-  const bytes = value instanceof ArrayBuffer ? new Uint8Array(value) : new TextEncoder().encode(value);
-  let binary = "";
-  bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+function validParticipantName(name) {
+  return name.length >= 2 && name.length <= 120;
 }
 
-function pemToArrayBuffer(pem) {
-  const base64 = String(pem || "").replace(/\\n/g, "\n")
-    .replace("-----BEGIN PRIVATE KEY-----", "")
-    .replace("-----END PRIVATE KEY-----", "")
-    .replace(/\s/g, "");
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
-  return bytes.buffer;
-}
-
-async function googleAccessToken(env) {
-  if (!env.GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL || !env.GOOGLE_SHEETS_PRIVATE_KEY) {
-    throw new Error("Google Sheets service account is not configured");
-  }
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claims = base64Url(JSON.stringify({
-    iss: env.GOOGLE_SHEETS_SERVICE_ACCOUNT_EMAIL,
-    scope: "https://www.googleapis.com/auth/spreadsheets",
-    aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600,
-  }));
-  const unsigned = `${header}.${claims}`;
-  const key = await crypto.subtle.importKey(
-    "pkcs8",
-    pemToArrayBuffer(env.GOOGLE_SHEETS_PRIVATE_KEY),
-    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
-  const signature = await crypto.subtle.sign(
-    "RSASSA-PKCS1-v1_5",
-    key,
-    new TextEncoder().encode(unsigned),
-  );
-  const assertion = `${unsigned}.${base64Url(signature)}`;
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
-    }),
-  });
-  if (!response.ok) throw new Error("Google token request failed");
-  const body = await response.json();
-  if (!body.access_token) throw new Error("Google token response was incomplete");
-  return body.access_token;
-}
-
-async function sheetRequest(env, path, init = {}) {
-  if (!env.QUIZ_SHEET_ID) throw new Error("Quiz response Sheet is not configured");
-  const token = await googleAccessToken(env);
-  const response = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.QUIZ_SHEET_ID)}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      ...(init.headers || {}),
-    },
-  });
-  if (!response.ok) throw new Error("Google Sheets request failed");
-  return response.json();
+function validRegistrationId(identifier) {
+  return /^[A-Za-z0-9+][A-Za-z0-9 ._\/+()#-]{1,39}$/.test(identifier);
 }
 
 async function quizIsActive(request, env) {
@@ -149,10 +83,81 @@ function buildReview(answers) {
   }));
 }
 
-async function existingSubmission(env, submissionId) {
-  const range = encodeURIComponent("Sheet1!O:O");
-  const result = await sheetRequest(env, `/values/${range}`);
-  return (result.values || []).some((row) => row && row[0] === submissionId);
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[character]));
+}
+
+function answerLabel(questionIndex, answer) {
+  const item = QUIZ_ANSWERS[questionIndex];
+  return `${answer}. ${item.options[answer] || "Unknown answer"}`;
+}
+
+function submittedAtIst() {
+  return `${new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  }).format(new Date())} IST`;
+}
+
+function quizEmailRows(data) {
+  return [
+    ["Source", "BnG Con 2026 – Quiz"],
+    ["Participant Name", data.name],
+    ["Registration ID or Mobile Number", data.registrationId || "Not provided"],
+    ["Quiz Category", QUIZ_CATEGORY],
+    ...data.answers.map((answer, index) => [`Question ${index + 1} Selected Answer`, answerLabel(index, answer)]),
+    ["Total Correct Answers", String(data.score)],
+    ["Total Incorrect Answers", String(QUIZ_ANSWERS.length - data.score)],
+    ["Final Score", `${data.score}/${QUIZ_ANSWERS.length}`],
+    ["Percentage", `${Math.round((data.score / QUIZ_ANSWERS.length) * 100)}%`],
+    ["Submission Date and Time (IST)", data.submittedAt],
+    ["Unique Submission ID", data.submissionId],
+  ];
+}
+
+function renderQuizEmail(data) {
+  const rows = quizEmailRows(data);
+  const htmlRows = rows.map(([label, value]) => `
+    <tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #e6edf0;color:#58717d;font:600 12px/18px Arial,sans-serif;vertical-align:top;width:220px">${escapeHtml(label)}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #e6edf0;color:#152b36;font:400 14px/21px Arial,sans-serif;word-break:break-word">${escapeHtml(value)}</td>
+    </tr>`).join("");
+  return {
+    html: `<!doctype html><html><body style="margin:0;padding:24px;background:#f2f7f8"><div style="max-width:700px;margin:0 auto;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 24px rgba(15,49,63,.10)"><div style="padding:24px 28px;background:#24586b;color:#fff"><div style="font:700 13px/18px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#bde4e3">Bankers Vascular Centre</div><h1 style="margin:8px 0 0;font:700 24px/32px Arial,sans-serif">BnG Con 2026 – Quiz Response</h1></div><div style="padding:24px 28px 28px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #e6edf0;border-radius:10px;border-spacing:0;overflow:hidden">${htmlRows}</table></div></div></body></html>`,
+    text: rows.map(([label, value]) => `${label}: ${value}`).join("\n"),
+  };
+}
+
+async function sendQuizEmail(env, data) {
+  if (!env.RESEND_API_KEY) throw new Error("Resend is not configured");
+  const email = renderQuizEmail(data);
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.RESEND_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: env.CONTACT_FROM_EMAIL || "Bankers Vascular Centre <onboarding@resend.dev>",
+      to: [QUIZ_RECIPIENT],
+      subject: "BnG Con 2026 – Quiz Response",
+      html: email.html,
+      text: email.text,
+    }),
+  });
+  if (!response.ok) throw new Error(`Resend rejected quiz response (${response.status})`);
 }
 
 export async function submitQuiz(request, env) {
@@ -171,9 +176,10 @@ export async function submitQuiz(request, env) {
   const completionTime = Number(body.completionTime);
   const submissionId = clean(body.submissionId || request.headers.get("Idempotency-Key"), 100);
 
-  if (name.length < 2) return json({ ok: false, error: "Please enter your name." }, 400);
+  if (!validParticipantName(name)) return json({ ok: false, error: "Please enter your name." }, 400);
+  if (!validRegistrationId(registrationId)) return json({ ok: false, error: "Please enter your registration ID or mobile number." }, 400);
   if (category !== QUIZ_CATEGORY) return json({ ok: false, error: "Invalid quiz category." }, 400);
-  if (answers.length !== QUIZ_ANSWERS.length || answers.some((answer, index) => !QUIZ_ANSWERS[index].allowed.includes(answer))) {
+  if (answers.length !== QUIZ_ANSWERS.length || answers.some((answer, index) => !Object.prototype.hasOwnProperty.call(QUIZ_ANSWERS[index].options, answer))) {
     return json({ ok: false, error: "Please answer every quiz question before submitting." }, 400);
   }
   if (!Number.isFinite(completionTime) || completionTime < 0 || completionTime > 86_400) {
@@ -183,40 +189,29 @@ export async function submitQuiz(request, env) {
     return json({ ok: false, error: "Invalid submission identifier." }, 400);
   }
 
-  if (claimedSubmissions.has(submissionId) || await existingSubmission(env, submissionId)) {
+  if (claimedSubmissions.has(submissionId)) {
     return json({ ok: true, duplicate: true });
   }
+  claimedSubmissions.set(submissionId, Date.now());
+  if (claimedSubmissions.size > 5000) claimedSubmissions.clear();
 
-  const review = buildReview(answers);
-  const score = review.filter((item) => item.correct).length;
-  const row = [[
-    name,
-    registrationId,
-    QUIZ_CATEGORY,
-    new Date().toISOString(),
-    answers[0],
-    answers[1],
-    answers[2],
-    answers[3],
-    answers[4],
-    score,
-    QUIZ_ANSWERS.length - score,
-    score,
-    `${Math.round((score / QUIZ_ANSWERS.length) * 100)}%`,
-    `${Math.round(completionTime)} seconds`,
-    submissionId,
-  ]];
-
+  let review;
+  let score;
   try {
-    const range = encodeURIComponent("Sheet1!A:O");
-    await sheetRequest(env, `/values/${range}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`, {
-      method: "POST",
-      body: JSON.stringify({ values: row }),
-    });
-    claimedSubmissions.set(submissionId, Date.now());
-    if (claimedSubmissions.size > 5000) claimedSubmissions.clear();
+    review = buildReview(answers);
+    score = review.filter((item) => item.correct).length;
+    const submissionData = {
+      name,
+      registrationId,
+      answers,
+      score,
+      submittedAt: submittedAtIst(),
+      submissionId,
+    };
+    await sendQuizEmail(env, submissionData);
   } catch (error) {
-    console.error("quiz: response storage failed", error);
+    claimedSubmissions.delete(submissionId);
+    console.error("quiz: response email failed", error);
     return json({ ok: false, error: "We could not save your quiz response. Please try again." }, 503);
   }
 

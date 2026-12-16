@@ -10,8 +10,7 @@
   },
   "vars": {
     "CONTACT_TO_EMAIL": "support@bng.thinkowl.com",
-    "CONTACT_FROM_EMAIL": "Bankers Vascular Centre <noreply@bankersvascular.com>",
-    "QUIZ_SHEET_ID": "1jdb8ZLYTgxcMPjiaCucey2642TG9b4XjXcmH8f4xbZw"
+    "CONTACT_FROM_EMAIL": "Bankers Vascular Centre <noreply@bankersvascular.com>"
   },
   "assets": {
     "directory": "./dist",
