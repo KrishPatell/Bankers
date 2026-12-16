@@ -1256,7 +1256,7 @@ def customise_bng_con_2026(html):
         '<img src="images/bng-conference-2026-live-card-31-dec.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 31 December 2026 from 9:00 AM to 12:00 PM, live on Facebook and YouTube">'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
-        '<a class="conference-video-social-card" href="https://www.facebook.com/BankersVascularCentre/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
+        '<a class="conference-video-social-card" href="https://www.facebook.com/events/1180027978050135/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
         '<img src="images/facebook.svg" width="34" height="34" loading="lazy" alt="Facebook"><span>Watch on Facebook</span></a>'
         '<a class="conference-video-social-card" href="https://www.youtube.com/channel/UC6UCazRbcXgkVpIP6bhk74g" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on YouTube">'
         '<img src="images/mdi_youtube.svg" width="34" height="34" loading="lazy" alt="YouTube"><span>Watch on YouTube</span></a>'
