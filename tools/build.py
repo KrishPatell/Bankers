@@ -36,6 +36,7 @@ DIST = os.path.join(ROOT, "dist")
 # empty collection lists, "No items found." everywhere - and the deploy looks
 # successful. With the export under src/ that misconfiguration 404s instead.
 SRC = os.path.join(ROOT, "src")
+BRAND_LOGO_URL = "/images/bankers-logo.png"
 
 STATIC_DIRS = ["css", "js", "images", "fonts", "documents"]
 
@@ -973,6 +974,12 @@ def fix_dead_links(html):
     return html
 
 
+def replace_brand_logo_assets(html):
+    """Use the current Bankers logo for every generated page context."""
+    return re.sub(r'(?<![\w/])/?images/Link(?:_1)?\.svg',
+                  BRAND_LOGO_URL, html)
+
+
 def normalize_verified_branch_nap(html):
     """Keep the shared footer aligned with the verified Vadodara branch data.
 
@@ -1149,6 +1156,7 @@ def prepare_shell(html, cms, binder, page_label):
     html = remove_template_junk(html)
     html = remove_dead_lists(html)
     html = rewrite_links(html)
+    html = replace_brand_logo_assets(html)
     html = fix_dead_links(html)
     html = normalize_verified_branch_nap(html)
     html = fix_obvious_typos(html)
