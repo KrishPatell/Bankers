@@ -975,8 +975,10 @@ def fix_dead_links(html):
 
 
 def replace_brand_logo_assets(html):
-    """Use the current Bankers logo for every generated page context."""
-    return re.sub(r'(?<![\w/])/?images/Link(?:_1)?\.svg',
+    """Use the dark header logo and white footer logo in every page context."""
+    html = re.sub(r'(?<![\w/])/?images/Link_1\.svg',
+                  '/images/bankers-footer-logo-white.png', html)
+    return re.sub(r'(?<![\w/])/?images/Link\.svg',
                   BRAND_LOGO_URL, html)
 
 
