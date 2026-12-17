@@ -17955,41 +17955,127 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .about-final-cta-actions a:focus-v
   }
 }
 
-/* Homepage treatment tabs: keep the existing tab styling while allowing the
-   complete treatment list to wrap without horizontal overflow. */
-.working-proccess .tabs-menu {
+/* Homepage treatment carousel: show three choices while keeping every
+   treatment tab and panel in the HTML for crawlability and keyboard access. */
+.working-proccess .treatment-tabs-carousel {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.working-proccess .treatment-tabs-menu {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
   gap: 15px;
-}
-
-.working-proccess .tab-button {
   min-width: 0;
-  min-height: 64px;
-  width: auto;
 }
 
-@media screen and (max-width: 991px) {
-  .working-proccess .tabs-menu {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.working-proccess .treatment-carousel-prev {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.working-proccess .treatment-carousel-next {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.working-proccess .treatment-tabs-carousel > .tabs-content {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+}
+
+.working-proccess .treatment-tabs-menu .tab-button {
+  min-width: 0;
+  min-height: 86px;
+  width: auto;
+  margin: 0;
+}
+
+/* Keep the first three choices visible if JavaScript is unavailable. */
+.working-proccess .treatment-tabs-menu .tab-button:not(:nth-child(-n+3)) {
+  display: none;
+}
+
+.working-proccess .treatment-carousel-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--green);
+  color: var(--white);
+  font: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.working-proccess .treatment-carousel-arrow:hover {
+  background-color: #2f5362;
+  transform: scale(1.05);
+}
+
+.working-proccess .treatment-carousel-arrow:focus-visible {
+  outline: 3px solid #ef3e45;
+  outline-offset: 3px;
 }
 
 @media screen and (max-width: 767px) {
-  .working-proccess .tabs-menu {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+  .working-proccess .treatment-tabs-carousel {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+    gap: 8px;
   }
 
-  .working-proccess .tab-button {
-    min-height: 58px;
+  .working-proccess .treatment-tabs-menu {
+    gap: 8px;
+  }
+
+  .working-proccess .treatment-tabs-menu .tab-button {
+    min-height: 72px;
     padding: 10px 8px;
     font-size: 14px;
+  }
+
+  .working-proccess .treatment-carousel-arrow {
+    width: 40px;
+    height: 40px;
+    font-size: 23px;
   }
 }
 
 @media screen and (max-width: 479px) {
-  .working-proccess .tabs-menu {
-    grid-template-columns: 1fr;
+  .working-proccess .treatment-tabs-carousel {
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 6px;
+  }
+
+  .working-proccess .treatment-tabs-menu {
+    gap: 6px;
+  }
+
+  .working-proccess .treatment-tabs-menu .tab-button {
+    min-height: 70px;
+    padding: 8px 5px;
+    border-radius: 14px;
+    font-size: 13px;
+  }
+
+  .working-proccess .treatment-carousel-arrow {
+    width: 34px;
+    height: 34px;
+    font-size: 20px;
   }
 }
