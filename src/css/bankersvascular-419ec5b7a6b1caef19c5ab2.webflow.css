@@ -5,6 +5,7 @@
   font-style: normal;
   font-display: swap;
 }
+
 @font-face {
   font-family: Satoshi;
   src: url('../fonts/Satoshi-BlackItalic.otf') format("opentype");
@@ -17951,5 +17952,44 @@ html[data-wf-page="6a6df2581c0c561f07308bee"] .about-final-cta-actions a:focus-v
 
   html[data-wf-page="6a6df2581c0c561f07308bee"] .about-final-cta-actions a {
     width: 100%;
+  }
+}
+
+/* Homepage treatment tabs: keep the existing tab styling while allowing the
+   complete treatment list to wrap without horizontal overflow. */
+.working-proccess .tabs-menu {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.working-proccess .tab-button {
+  min-width: 0;
+  min-height: 64px;
+  width: auto;
+}
+
+@media screen and (max-width: 991px) {
+  .working-proccess .tabs-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .working-proccess .tabs-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .working-proccess .tab-button {
+    min-height: 58px;
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}
+
+@media screen and (max-width: 479px) {
+  .working-proccess .tabs-menu {
+    grid-template-columns: 1fr;
   }
 }
