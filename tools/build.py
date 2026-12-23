@@ -1262,8 +1262,8 @@ def customise_bng_con_2026(html):
 
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
-        '<div class="big-video conference-video-placeholder conference-video-poster" role="img" aria-label="BnG Conference 2026 upcoming virtual live conference with Facebook and YouTube viewing details">'
-        '<img src="images/bng-conference-2026-live-card-31-dec.png" width="1742" height="903" loading="lazy" alt="BnG Conference 2026 Beyond Surgery Beyond Boundaries virtual medical conference on 31 December 2026 from 9:00 AM to 12:00 PM, live on Facebook and YouTube">'
+        '<div class="big-video conference-video-placeholder">'
+        '<iframe src="https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2FBankersVascularCentre%2Fvideos%2F1025267520204841%2F&amp;width=1280" width="1280" height="720" title="BnG Conference 2026 Facebook livestream" scrolling="no" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/share/1JXN3TqLdL/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
@@ -1559,10 +1559,8 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-subtitle { display: inline-block; margin-top: .16em; color: #49616c; font-size: .42em; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
   .conference-2026-page .conference-hero-details { margin: 22px 0 26px; color: #294b5a; font-size: 17px; line-height: 1.75; }
   .conference-2026-page .conference-hero-details a { color: var(--conference-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  .conference-2026-page .conference-video-placeholder { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; min-height: 280px; aspect-ratio: 16 / 9; margin: 0 auto !important; padding: 32px; border: 1px solid #b8d9dd; border-radius: 18px; background: linear-gradient(135deg, #e8f5f5, #f8fbfb); color: #365d6c; text-align: center; font-size: clamp(18px, 3vw, 28px); font-weight: 700; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
-  /* Keep the supplied conference artwork independent from Webflow embed sizing. */
-  .conference-2026-page .conference-video-poster { position: relative; display: block; height: auto !important; min-height: 0; aspect-ratio: auto !important; overflow: hidden; padding: 0; line-height: 0; background: #e8f5f5; }
-  .conference-2026-page .conference-video-poster img { position: relative; inset: auto; display: block; width: 100% !important; height: auto !important; max-width: none; max-height: none; object-fit: contain; opacity: 1; }
+  .conference-2026-page .conference-video-placeholder { position: relative; display: block; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; height: auto !important; min-height: 0; aspect-ratio: 16 / 9; margin: 0 auto !important; padding: 0; overflow: hidden; border: 1px solid #b8d9dd; border-radius: 18px; background: #000; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
+  .conference-2026-page .conference-video-placeholder iframe { position: absolute; inset: 0; display: block; width: 100% !important; height: 100% !important; border: 0; }
   .conference-2026-page .conference-video-socials { display: flex; align-items: flex-start; justify-content: center; gap: 22px; margin: 22px auto 0; }
   .conference-2026-page .conference-video-social-card { display: flex; width: 142px; min-height: 112px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 15px 10px; border: 1px solid #edf0f2; border-radius: 16px; background: #fff; color: #163671; box-shadow: 0 9px 22px rgba(16, 40, 61, .12); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; transition: box-shadow .2s ease, transform .2s ease; }
   .conference-2026-page .conference-video-social-card:hover, .conference-2026-page .conference-video-social-card:focus-visible { box-shadow: 0 13px 28px rgba(16, 40, 61, .18); transform: translateY(-2px); }
@@ -1725,7 +1723,7 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-treatment-grid p { margin: 0; color: #49616c; font-size: 15px; line-height: 1.5; }
   @media screen and (max-width: 767px) {
     .conference-2026-page .conference-hero-details { font-size: 15px; }
-    .conference-2026-page .conference-video-placeholder { width: 100%; min-height: 190px; border-radius: 12px; }
+    .conference-2026-page .conference-video-placeholder { width: 100%; border-radius: 12px; }
     .conference-2026-page .conference-video-socials { gap: 14px; }
     .conference-2026-page .conference-video-social-card { width: 136px; min-height: 104px; }
     .conference-2026-page .conference-registration-qrs { grid-template-columns: 1fr; max-width: 330px; }
