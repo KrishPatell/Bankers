@@ -38,7 +38,7 @@ DIST = os.path.join(ROOT, "dist")
 SRC = os.path.join(ROOT, "src")
 BRAND_LOGO_URL = "/images/bankers-logo.png"
 
-STATIC_DIRS = ["css", "js", "images", "fonts", "documents"]
+STATIC_DIRS = ["css", "js", "images", "fonts", "documents", "videos"]
 
 STATIC_META = {
     "products.html": {
@@ -1263,7 +1263,7 @@ def customise_bng_con_2026(html):
     html = re.sub(
         r'<div class="big-video">\s*<iframe\b[^>]*>.*?</iframe>\s*</div>',
         '<div class="big-video conference-video-placeholder">'
-        '<img class="conference-live-banner" src="images/bng-conference-2026-live-card-31-dec.png" width="1742" height="903" alt="BnG Conference 2026, 31 December, 9 AM to 12 PM, live on Facebook and YouTube"><div class="conference-live-player" data-conference-live-player aria-hidden="true" inert></div><script defer src="/js/bng-con-2026-live.js"></script>'
+        '<video class="conference-promo-video" data-conference-promo src="/videos/bng-con-2026-promo.mp4" width="1280" height="720" aria-label="BnG Conference 2026 promo video" autoplay muted loop playsinline controls preload="auto"></video><div class="conference-live-player" data-conference-live-player aria-hidden="true" inert></div><script defer src="/js/bng-con-2026-live.js"></script>'
         '</div>'
         '<div class="conference-video-socials" aria-label="Conference social links">'
         '<a class="conference-video-social-card" href="https://www.facebook.com/share/1JXN3TqLdL/" target="_blank" rel="noopener" aria-label="Watch BnG Conference 2026 on Facebook">'
@@ -1560,11 +1560,11 @@ def customise_bng_con_2026(html):
   .conference-2026-page .conference-hero-details { margin: 22px 0 26px; color: #294b5a; font-size: 17px; line-height: 1.75; }
   .conference-2026-page .conference-hero-details a { color: var(--conference-teal); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .conference-2026-page .conference-video-placeholder { position: relative; display: block; box-sizing: border-box; width: min(80%, 900px); max-width: 900px; height: auto !important; min-height: 0; aspect-ratio: auto; margin: 0 auto !important; padding: 0; overflow: hidden; border: 1px solid #b8d9dd; border-radius: 18px; background: #000; box-shadow: 0 20px 45px rgba(16, 40, 61, .10); }
-  .conference-2026-page .conference-video-placeholder .conference-live-banner { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+  .conference-2026-page .conference-video-placeholder .conference-promo-video { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
   .conference-2026-page .conference-video-placeholder .conference-live-player { position: absolute; inset: 0; overflow: hidden; }
   .conference-2026-page .conference-live-player .fb-video, .conference-2026-page .conference-live-player .fb-video > span, .conference-2026-page .conference-live-player iframe { display: block; width: 100% !important; height: 100% !important; border: 0; }
   .conference-2026-page .conference-video-placeholder.is-live { aspect-ratio: 16 / 9; }
-  .conference-2026-page .conference-video-placeholder.is-live .conference-live-banner { display: none; }
+  .conference-2026-page .conference-video-placeholder.is-live .conference-promo-video { display: none; }
   .conference-2026-page .conference-video-socials { display: flex; align-items: flex-start; justify-content: center; gap: 22px; margin: 22px auto 0; }
   .conference-2026-page .conference-video-social-card { display: flex; width: 142px; min-height: 112px; box-sizing: border-box; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 15px 10px; border: 1px solid #edf0f2; border-radius: 16px; background: #fff; color: #163671; box-shadow: 0 9px 22px rgba(16, 40, 61, .12); font-size: 13px; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; transition: box-shadow .2s ease, transform .2s ease; }
   .conference-2026-page .conference-video-social-card:hover, .conference-2026-page .conference-video-social-card:focus-visible { box-shadow: 0 13px 28px rgba(16, 40, 61, .18); transform: translateY(-2px); }

@@ -2,6 +2,7 @@
   const container = document.querySelector('[data-conference-live-player]');
   if (!container) return;
   const section = container.parentElement;
+  const promo = section.querySelector('[data-conference-promo]');
   const videoUrl = 'https://www.facebook.com/BankersVascularCentre/videos/1025267520204841/';
   const retryDelay = 30000;
   let attempt = 0;
@@ -12,15 +13,18 @@
   let available = false;
   let subscriptions = [];
 
-  function showBanner() {
+  function showPromo() {
+    const wasLive = available;
     available = false;
     section.classList.remove('is-live');
     container.setAttribute('aria-hidden', 'true');
     container.inert = true;
+    if (wasLive && promo) promo.play().catch(() => {});
   }
 
   function showPlayer() {
     available = true;
+    if (promo) promo.pause();
     clearTimeout(retryTimer);
     section.classList.add('is-live');
     container.removeAttribute('aria-hidden');
@@ -38,7 +42,7 @@
   }
 
   function mountPlayer() {
-    showBanner();
+    showPromo();
     subscriptions.forEach(subscription => subscription.release());
     subscriptions = [];
     playerId = `bng-live-${++attempt}`;
@@ -67,7 +71,7 @@
     subscriptions.push(player.subscribe('error', () => {
       if (currentId !== playerId) return;
       failed = true;
-      showBanner();
+      showPromo();
       retry();
     }));
     try {
