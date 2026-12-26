@@ -11,7 +11,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 import sys
 import urllib.parse
-from datetime import datetime
+from datetime import datetime, timezone
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -645,6 +645,25 @@ def check_sitemap(pages, cms):
             sitemap_dates[loc] = datetime.strptime(lastmod, "%Y-%m-%d").date()
         except ValueError:
             fail("sitemap URL has invalid lastmod %r: %s" % (lastmod, loc))
+
+    expected_urls = {
+        CFG.SITE_URL + clean_url_for_file(rel(path))
+        for path in pages
+        if not re.search(r'<meta\b[^>]*\bnoindex\b', pages[path], re.I)
+        and rel(path) not in ("401.html", "404.html")
+    }
+    if set(locs) != expected_urls:
+        fail("sitemap routes differ from the indexable generated pages")
+
+    # The current generator stamps the entire sitemap at build time. Older
+    # configurations also declare per-source date policies, checked below.
+    if not hasattr(CFG, "SITEMAP_LASTMOD") and not hasattr(CFG, "SITEMAP_SOURCE_DEPENDENCIES"):
+        build_date = datetime.fromtimestamp(os.path.getmtime(p), timezone.utc).date()
+        if set(sitemap_dates.values()) != {build_date}:
+            fail("sitemap lastmod values do not match the UTC build date %s" % build_date)
+        else:
+            note("sitemap.xml lists %d URLs dated %s UTC" % (len(locs), build_date))
+        return
 
     for key, spec in cms.specs.items():
         folder = spec.get("folder")

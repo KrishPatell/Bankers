@@ -3,16 +3,19 @@ import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
 import { fileURLToPath } from "node:url";
+import worker from "../worker.js";
+import { APPOINTMENT_DISEASES } from "../api/appointment-config.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const helper = fs.readFileSync(path.join(root, "src/js/enquiry-tracking.js"), "utf8");
 const forms = fs.readFileSync(path.join(root, "src/js/forms.js"), "utf8");
+const config = JSON.parse(fs.readFileSync(path.join(root, "wrangler.jsonc"), "utf8"));
 const ga4 = "G-KJGLGHF9XR";
 const adsLead = "AW-337269747/Ka9bCKe4k4UDEPOn6aAB";
 const adsPhone = "AW-337269747/kBaGCJj1zYEYEPOn6aAB";
 let passed = 0;
 
-function runtime({ analytics = "available", duplicate = false } = {}) {
+function runtime({ analytics = "available", duplicate = false, withHelper = true } = {}) {
   const listeners = {};
   const calls = [];
   const requests = [];
@@ -47,16 +50,16 @@ function runtime({ analytics = "available", duplicate = false } = {}) {
       calls.push(JSON.parse(JSON.stringify(args)));
     };
   }
-  vm.runInContext(helper, context);
+  if (withHelper) vm.runInContext(helper, context);
   vm.runInContext(forms, context);
   if (duplicate) {
-    vm.runInContext(helper, context);
+    if (withHelper) vm.runInContext(helper, context);
     vm.runInContext(forms, context);
   }
   return { context, listeners, calls, requests, responses };
 }
 
-function form() {
+function form(appointment = "") {
   const done = { style: { display: "none" } };
   const error = { textContent: "" };
   const fail = { style: { display: "none" }, querySelector: () => error };
@@ -66,7 +69,9 @@ function form() {
     getAttribute: () => "Please wait...",
   };
   const attributes = { action: "/api/contact", "data-form-name": "Contact", "data-form-page": "Contact page" };
+  if (appointment === "booking") attributes["data-appointment-form"] = "true";
   return {
+    id: appointment === "city" ? "wf-form-Appointment-Form" : "appointment-form",
     tagName: "FORM", style: {}, done, fail, error, button, resetCount: 0,
     values: { Name: "Test Patient", "Phone-Number": "+919999999999", Email: "private@example.invalid", Message: "private medical details", _gotcha: "" },
     getAttribute: (name) => attributes[name],
@@ -183,6 +188,79 @@ await test("honeypot acknowledgement is not counted as a patient lead", async ()
   assert.deepEqual(r.calls, []);
 });
 
+const appointmentEvent = ["event", "appointment_form_submitted", {
+  send_to: ga4,
+  page_location: "https://bankersvascular.com/book-appointment",
+  page_title: "Book Appointment",
+  page_referrer: "",
+}];
+
+for (const type of ["booking", "city"]) {
+  await test(`${type}: one GA4 event after Worker acceptance, no replay or field data`, async () => {
+    const r = runtime({ duplicate: true });
+    const f = form(type);
+    r.context.location.pathname = "/varicose-veins/ahmedabad";
+    if (type === "booking") {
+      Object.assign(f.values, {
+        _appointment: "true", City: "Ahmedabad", Disease: APPOINTMENT_DISEASES[0],
+        Consent: "on", "Request-Callback": "on",
+      });
+    }
+    const env = { RESEND_API_KEY: "local-only", CONTACT_TO_EMAIL: config.vars.CONTACT_TO_EMAIL };
+    assert.equal(env.CONTACT_TO_EMAIL, "support@bng.thinkowl.com");
+    const deliveries = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, options) => {
+      assert.equal(url, "https://api.resend.com/emails");
+      deliveries.push(JSON.parse(options.body));
+      return Response.json({ id: "simulated" });
+    };
+    try {
+      const deliver = () => worker.fetch(new Request("https://bankersvascular.com/api/contact", {
+        ...r.requests[0], headers: { "CF-Connecting-IP": type, "Content-Type": "application/json" },
+      }), env);
+      r.responses.push(deliver);
+      submit(r, f);
+      submit(r, f);
+      assert.equal(r.requests.length, 1);
+      assert.deepEqual(r.calls, []);
+      await settle();
+      assert.equal(f.done.style.display, "block");
+      assert.deepEqual(r.calls, [appointmentEvent]);
+      assert.equal(deliveries.length, 1);
+      assert.deepEqual(deliveries[0].to, [env.CONTACT_TO_EMAIL]);
+      assert.match(deliveries[0].text, /Test Patient/);
+      if (type === "booking") {
+        assert.deepEqual(await (await deliver()).json(), { ok: true, duplicate: true });
+        assert.equal(deliveries.length, 1);
+      }
+      assert.deepEqual(runtime().calls, []);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+}
+
+await test("appointment validation, failure, honeypot and duplicate acknowledgement emit nothing", async () => {
+  const r = runtime();
+  const f = form("booking");
+  f.__validateAppointment = () => false;
+  submit(r, f);
+  assert.equal(r.requests.length, 0);
+  f.__validateAppointment = () => true;
+  r.responses.push(response(false), response(true, { ok: true, duplicate: true }), response());
+  submit(r, f);
+  await settle();
+  assert.equal(f.fail.style.display, "block");
+  submit(r, f);
+  await settle();
+  assert.equal(f.done.style.display, "block");
+  f.values._gotcha = "bot";
+  submit(r, f);
+  await settle();
+  assert.deepEqual(r.calls, []);
+});
+
 await test("valid telephone click produces one phone event and existing Ads conversion", () => {
   const r = runtime({ duplicate: true });
   const event = click(r, "tel:+91\u202d99099-03449\u202c");
@@ -265,13 +343,20 @@ if (!process.argv.includes("--runtime-only")) await test("every generated page k
     "generated HTML pages must match the sitemap and excluded utility pages");
   for (const file of pages) {
     const html = fs.readFileSync(file, "utf8");
-    assert.equal((html.match(/src="\/js\/enquiry-tracking\.js"/g) || []).length, 1, file);
+    // The production form handler uses the existing GA4 destination directly.
+    // Loading the legacy helper would also enable its separate Ads dispatch.
+    assert.ok(!html.includes("/js/enquiry-tracking.js"), file);
+    assert.equal((html.match(/googletagmanager\.com\/gtag\/js\?id=/g) || []).length, 1, file);
     assert.equal((html.match(/gtag\('config', 'G-KJGLGHF9XR'\)/g) || []).length, 1, file);
     assert.equal((html.match(/gtag\('config', 'AW-337269747'\)/g) || []).length, 1, file);
     assert.ok(html.includes("GTM-W87P4FV5"), file);
     assert.doesNotMatch(html, /1994474461275883|4646870475584513|fbevents\.js|\bfbq\s*\(|facebook\.com\/tr/, file);
     assert.doesNotMatch(html, /Ka9bCKe4k4UDEPOn6aAB|kBaGCJj1zYEYEPOn6aAB|C1sMCO25hv0YEPOn6aAB|contact_us|ads_conversion_Contact_Us_1/, file);
-    if (html.includes('/js/forms.js')) assert.ok(html.indexOf('/js/enquiry-tracking.js') < html.indexOf('/js/forms.js'), file);
+    const leadForms = [...html.matchAll(/<form\s[^>]*action="\/api\/contact"[^>]*>/g)];
+    if (leadForms.length) {
+      assert.equal((html.match(/src="\/js\/forms\.js"/g) || []).length, 1, file);
+      assert.ok(html.indexOf("gtag('config', 'G-KJGLGHF9XR')") < html.indexOf('/js/forms.js'), file);
+    }
     const context = vm.createContext({ dataLayer: [] }); context.window = context;
     for (const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
       if (/\bgtag\s*\(/.test(match[1])) vm.runInContext(match[1], context);
@@ -279,6 +364,38 @@ if (!process.argv.includes("--runtime-only")) await test("every generated page k
     assert.equal(context.dataLayer.filter((args) => args[0] === "event").length, 0, file);
   }
   console.log(`Checked all ${pages.length} generated pages`);
+});
+
+if (!process.argv.includes("--runtime-only")) await test("generated appointment forms use one success event per accepted request", async () => {
+  const dist = path.join(root, "dist");
+  assert.equal(fs.readFileSync(path.join(dist, "js/forms.js"), "utf8"), forms);
+  const pages = files(dist).filter((file) => file.endsWith(".html"));
+  let appointments = 0;
+  let otherForms = 0;
+  for (const file of pages) {
+    const html = fs.readFileSync(file, "utf8");
+    const tags = [...html.matchAll(/<form\s[^>]*action="\/api\/contact"[^>]*>/g)].map(m => m[0]);
+    const isAppointment = tag => /data-appointment-form="true"|id="wf-form-Appointment-Form"/.test(tag);
+    if (!tags.some(isAppointment)) continue;
+    assert.equal(tags.filter(isAppointment).length, 1, file);
+    for (const tag of tags) {
+      const type = tag.includes('data-appointment-form="true"') ? "booking" : isAppointment(tag) ? "city" : "";
+      const r = runtime({ withHelper: false, duplicate: true });
+      const f = form(type);
+      r.context.location.pathname = path.relative(dist, file);
+      r.responses.push(response());
+      submit(r, f);
+      submit(r, f);
+      assert.equal(r.requests.length, 1, file);
+      assert.deepEqual(r.calls, [], file);
+      await settle();
+      assert.deepEqual(r.calls, type ? [appointmentEvent] : [], file);
+      if (type) appointments++;
+      else otherForms++;
+    }
+  }
+  assert.ok(appointments > 0);
+  console.log(`Checked ${appointments} appointment forms and ${otherForms} other forms on those pages`);
 });
 
 console.log(`${passed} conversion tracking regression checks passed; no external requests sent.`);

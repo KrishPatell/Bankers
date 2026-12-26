@@ -118,10 +118,22 @@
           form.style.display = "none";
           show(siblings(form).done);
           form.reset();
-          // Honeypot acknowledgements are not genuine patient enquiries.
-          if (!String(payload._gotcha || "").trim()) {
+          // The API also acknowledges honeypots and repeated request IDs.
+          if (!out.data.duplicate && !String(payload._gotcha || "").trim()) {
             try {
-              if (window.BankersEnquiryTracking) {
+              // The booking and contact pages use the appointment marker.
+              // The smaller city forms use the Webflow appointment form ID.
+              if (form.getAttribute("data-appointment-form") === "true" ||
+                  form.id === "wf-form-Appointment-Form") {
+                if (typeof window.gtag === "function") {
+                  window.gtag("event", "appointment_form_submitted", {
+                    send_to: "G-KJGLGHF9XR",
+                    page_location: "https://bankersvascular.com/book-appointment",
+                    page_title: "Book Appointment",
+                    page_referrer: "",
+                  });
+                }
+              } else if (window.BankersEnquiryTracking) {
                 window.BankersEnquiryTracking.formSuccess(form, submission);
               }
             } catch (_) {
