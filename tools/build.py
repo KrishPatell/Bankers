@@ -599,6 +599,107 @@ def blog_topics(item):
     return [topic for topic, patterns in BLOG_TOPIC_PATTERNS.items()
             if any(re.search(pattern, content) for pattern in patterns)]
 
+
+# Related-card matching uses narrower treatment/topic labels than the public
+# archive filters.  It deliberately reads the title and short description only;
+# full article body cross-links must not turn an unrelated post into a match.
+BLOG_RELATION_PATTERNS = {
+    "varicose": (
+        r"\bvaricose vein", r"\bsclerotherap", r"\bvenaseal\b",
+        r"\bchronic venous", r"\bvenous ulcer",
+    ),
+    "knee-joint": (
+        r"\bknee\b", r"\bjoint\b", r"\bosteoarthritis\b",
+        r"\bgenicular\b", r"\bgae\b", r"\bheel pain\b",
+        r"\bfrozen shoulder\b", r"\brotator cuff\b",
+    ),
+    "prp": (
+        r"\bprp\b", r"\bplatelet.rich plasma\b", r"\bregenerative\b",
+        r"\bmuscle strain\b", r"\bsports injur",
+    ),
+    "vascular": (
+        r"\bperipheral artery\b", r"\bpad\b", r"\bdeep vein thrombosis\b",
+        r"\bdvt\b", r"\bvascular ultrasound\b", r"\bvascular malformation\b",
+        r"\bvenous ulcer\b", r"\bblood circulation\b",
+    ),
+    "womens-health": (
+        r"\bpregnan", r"\buterine\b", r"\bfibroid\b", r"\bfibroadenoma\b",
+        r"\bbreast\b", r"\bwomen'?s health\b",
+    ),
+    "weight-metabolic": (
+        r"\bmounjaro\b", r"\btirzepatide\b", r"\bobes(?:ity|e)\b",
+        r"\bmetabolic\b", r"\bweight loss\b",
+    ),
+    "piles-prostate": (
+        r"\bpiles\b", r"\bhemorrhoid", r"\bprostate\b", r"\bpae\b",
+    ),
+    "nanofat": (r"\bnano\s*-?\s*fat\b", r"\bnanofat\b"),
+    "gae": (r"\bgae\b", r"\bgenicular artery emboli[sz]ation\b",
+            r"\bgenicular artery\b"),
+    "hae": (r"\bhae\b", r"\bha?emorrhoidal artery emboli[sz]ation\b"),
+    "pae": (r"\bpae\b", r"\bprostatic artery emboli[sz]ation\b"),
+    "prostate": (r"\bprostat(?:e|ic)\b", r"\bbph\b"),
+    "piles": (r"\bpiles\b", r"\bhemorrhoid"),
+    "fibroadenoma": (r"\bfibroadenoma\b",),
+    "frozen-shoulder": (r"\bfrozen shoulder\b", r"\badhesive capsulitis\b"),
+    "knee-pain": (r"\bknee pain\b", r"\bknee osteoarthritis\b"),
+}
+
+# A direct relation always outranks a close treatment relation.  These links
+# are deliberately small so a post never receives a random "recent" fallback.
+BLOG_RELATION_FAMILIES = {
+    "nanofat": {"knee-joint", "knee-pain", "prp", "gae"},
+    "gae": {"knee-joint", "knee-pain", "nanofat", "prp"},
+    "knee-pain": {"knee-joint", "gae", "nanofat", "prp", "frozen-shoulder"},
+    "knee-joint": {"knee-pain", "gae", "nanofat", "prp", "frozen-shoulder"},
+    "prp": {"knee-joint", "knee-pain", "nanofat", "frozen-shoulder"},
+    "frozen-shoulder": {"knee-joint", "knee-pain", "prp"},
+    "varicose": {"vascular"},
+    "vascular": {"varicose"},
+    "piles": {"piles-prostate", "hae"},
+    "hae": {"piles-prostate", "piles"},
+    "prostate": {"piles-prostate", "pae"},
+    "pae": {"piles-prostate", "prostate"},
+    "piles-prostate": {"piles", "hae", "prostate", "pae"},
+    "fibroadenoma": {"womens-health"},
+    "womens-health": {"fibroadenoma"},
+}
+
+BLOG_RELATION_WEIGHTS = {
+    "nanofat": 10, "gae": 10, "hae": 10, "pae": 10,
+    "prostate": 8, "piles": 8, "fibroadenoma": 8,
+    "frozen-shoulder": 7, "knee-pain": 7,
+}
+
+
+def blog_relation_topics(item):
+    """Return the narrow relation labels used for recommendation scoring."""
+    content = " ".join(str(item.get(field) or "") for field in (
+        "Name", "Short Details",
+    ))
+    content = htmllib.unescape(re.sub(r"<[^>]+>", " ", content)).lower()
+    return {
+        topic for topic, patterns in BLOG_RELATION_PATTERNS.items()
+        if any(re.search(pattern, content) for pattern in patterns)
+    }
+
+
+def related_blog_score(current, candidate):
+    """Rank direct topic matches above explicitly related treatments."""
+    current_topics = blog_relation_topics(current)
+    candidate_topics = blog_relation_topics(candidate)
+    exact = current_topics.intersection(candidate_topics)
+    if exact:
+        return 2, sum(BLOG_RELATION_WEIGHTS.get(topic, 1) for topic in exact)
+    close = set()
+    for topic in current_topics:
+        close.update(BLOG_RELATION_FAMILIES.get(topic, ()))
+    close.intersection_update(candidate_topics)
+    if close:
+        return 1, sum(BLOG_RELATION_WEIGHTS.get(topic, 1) for topic in close)
+    return 0, 0
+
+
 def find_list(html, spec):
     """Locate (dyn_list_block, items_block) for a list spec."""
     if spec.get("container_cls"):
@@ -2463,13 +2564,23 @@ def fill_detail_lists(html, spec, item, cms, binder):
         if source == "recent_blogs":
             items = [b for b in cms.blogs_newest() if b.slug != item.slug]
         elif source == "related_blogs":
-            current_topics = set(blog_topics(item))
             candidates = [b for b in cms.blogs_newest() if b.slug != item.slug]
-            # Keep newest ordering within each relevance tier, and fall back to
-            # recent posts when the CMS has no topic match for an older article.
-            matching = [b for b in candidates
-                        if current_topics.intersection(blog_topics(b))]
-            items = matching + [b for b in candidates if b not in matching]
+            ranked = []
+            seen_urls = set()
+            for position, candidate in enumerate(candidates):
+                # A related card must have a published, resolved author so the
+                # attribution shown beside the title is verified CMS data.
+                if not candidate.get("_author") or not candidate["_author"].name:
+                    continue
+                score = related_blog_score(item, candidate)
+                if score == (0, 0) or candidate.url in seen_urls:
+                    continue
+                seen_urls.add(candidate.url)
+                ranked.append((score, position, candidate))
+            # Newest order is already supplied by blogs_newest(); position keeps
+            # that order inside each exact/close relevance tier.
+            ranked.sort(key=lambda entry: (-entry[0][0], -entry[0][1], entry[1]))
+            items = [entry[2] for entry in ranked]
         elif source == "author_posts":
             items = cms.posts_by_author(item.slug)
         elif source == "category_posts":
@@ -2477,6 +2588,13 @@ def fill_detail_lists(html, spec, item, cms, binder):
         elif source == "siblings":
             items = [x for x in cms.published[spec["key"]] if x.slug != item.slug]
         else:
+            continue
+        if source == "related_blogs" and not items:
+            empty_container_cls = lspec.get("empty_container_cls")
+            if empty_container_cls:
+                empty_block = W.block_by_class(html, empty_container_cls)
+                if empty_block:
+                    html = html[:empty_block[0]] + html[empty_block[1]:]
             continue
         if lspec.get("limit"):
             items = items[:lspec["limit"]]

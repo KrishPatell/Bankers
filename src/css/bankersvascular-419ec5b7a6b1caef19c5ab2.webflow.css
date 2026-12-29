@@ -1541,18 +1541,84 @@ figure {
 }
 
 /* Keep suggested reading separate from the current article: it appears after
-   the full post, with four topic-related cards and the video below them. */
+   the full post, with compact horizontal topic-related cards and the video
+   below them. */
+.blog-section.blog-bottom-related-section.section-gap-bottom {
+  display: block;
+}
+
 .blog-bottom-related-section .blog-discovery-layout {
   display: block;
 }
 
 .blog-bottom-related-section .blog-related-articles-panel .blog-archive {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-column-gap: 16px;
+  grid-row-gap: 16px;
 }
 
-.blog-bottom-related-section .blog-related-articles-panel .blog-archive-thumbnail.animation-image,
-.blog-bottom-related-section .blog-related-articles-panel .blog-archive-thumbnail {
-  height: 11rem;
+.blog-bottom-related-section .blog-archive-item {
+  min-width: 0;
+}
+
+.blog-bottom-related-section .blog-related-card {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid rgba(18, 63, 91, .14);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 22px rgba(18, 63, 91, .08);
+}
+
+.blog-bottom-related-section .blog-related-card-media {
+  flex: 0 0 88px;
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+}
+
+.blog-bottom-related-section .blog-related-card-thumbnail {
+  display: block;
+  width: 88px !important;
+  height: 88px !important;
+  margin: 0;
+  object-fit: cover;
+}
+
+.blog-bottom-related-section .blog-related-card-content {
+  min-width: 0;
+  padding: 0;
+}
+
+.blog-bottom-related-section .blog-related-card-title {
+  display: block;
+}
+
+.blog-bottom-related-section .blog-related-card-title .blog-archive-name {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: #123f5b;
+  font-size: 16px;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.blog-bottom-related-section .blog-related-card-author {
+  margin-top: 8px;
+  color: #557080;
+  font-family: Satoshi, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.blog-bottom-related-section .blog-related-card-author .wbs-blog-author-name {
+  color: #123f5b;
 }
 
 .blog-bottom-related-section .blog-related-video-card {
@@ -1607,6 +1673,23 @@ figure {
 
   .blog-bottom-related-section .blog-related-articles-panel .blog-archive {
     grid-template-columns: 1fr;
+  }
+
+  .blog-bottom-related-section .blog-related-card {
+    min-height: 96px;
+    gap: 12px;
+    padding: 10px;
+  }
+
+  .blog-bottom-related-section .blog-related-card-media,
+  .blog-bottom-related-section .blog-related-card-thumbnail {
+    flex-basis: 76px;
+    width: 76px !important;
+    height: 76px !important;
+  }
+
+  .blog-bottom-related-section .blog-related-card-title .blog-archive-name {
+    font-size: 15px;
   }
 
   .blog-related-video-card {

@@ -429,7 +429,7 @@ PAGE_LISTS["services-gujarat.html"] = PAGE_LISTS["products.html"]
 DETAIL_LISTS = {
     "detail_blog.html": [
         {"items_cls": "blog-archive", "source": "related_blogs", "limit": 4,
-         "bindings": "blog-card"},
+         "bindings": "blog-card", "empty_container_cls": "blog-bottom-related-section"},
     ],
     "detail_blog-author.html": [
         {"items_cls": "blog-author-archive", "source": "author_posts",
