@@ -6,6 +6,7 @@ import argparse
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -24,7 +25,14 @@ def featured_home_url(homepage: str) -> str:
 
 
 def fetch(url: str) -> tuple[int, str]:
-    request = urllib.request.Request(url, headers={"User-Agent": "bankers-daily-blog-live-check/1.0"})
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "bankers-daily-blog-live-check/1.0",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+        },
+    )
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             return response.status, response.read().decode("utf-8", "replace")
@@ -34,12 +42,8 @@ def fetch(url: str) -> tuple[int, str]:
         return 0, str(exc)
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--report", type=Path, required=True)
-    parser.add_argument("--output", type=Path, default=Path("live-report.json"))
-    args = parser.parse_args()
-    source = json.loads(args.report.read_text(encoding="utf-8"))
+def check(source: dict) -> dict:
+    """Check the live article, listing, sitemap, and homepage highlight."""
     checks = []
     homepage_status, homepage = fetch(f"{BASE}/")
     homepage_featured_url = featured_home_url(homepage)
@@ -68,7 +72,32 @@ def main() -> int:
         item["ok"] = all((item["status"] == 200, item["has_slug"], item["listing_status"] == 200,
                           item["linked_from_blog"], item["sitemap_status"] == 200, item["in_sitemap"],
                           item["homepage_status"] == 200, item["featured_on_home"]))
-    result = {"base": BASE, "checks": checks, "ok": bool(checks) and all(item["ok"] for item in checks)}
+    return {"base": BASE, "checks": checks, "ok": bool(checks) and all(item["ok"] for item in checks)}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=Path("live-report.json"))
+    parser.add_argument(
+        "--wait-seconds", type=int, default=0,
+        help="Retry failed live checks for this long while deployment propagates.",
+    )
+    parser.add_argument(
+        "--retry-seconds", type=int, default=60,
+        help="Delay between live-check attempts (default: 60).",
+    )
+    args = parser.parse_args()
+    source = json.loads(args.report.read_text(encoding="utf-8"))
+    deadline = time.monotonic() + max(0, args.wait_seconds)
+    result = check(source)
+    while (not result["ok"] and result["checks"]
+           and time.monotonic() < deadline):
+        delay = min(max(1, args.retry_seconds), max(0, deadline - time.monotonic()))
+        print("Live deployment is not ready; retrying in %.0f seconds." % delay,
+              file=sys.stderr)
+        time.sleep(delay)
+        result = check(source)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0 if result["ok"] else 1

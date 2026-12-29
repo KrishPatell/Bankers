@@ -87,7 +87,7 @@ jobs:
 
       - name: Verify production URL, listing, sitemap, and homepage highlight
         if: ${{ inputs.dry_run != true && (steps.prepare.outputs.actionable == 'true' || steps.prepare.outputs.needs_retrigger == 'true') }}
-        run: python tools/check_live.py --report automation-report.json --output live-report.json
+        run: python tools/check_live.py --report automation-report.json --output live-report.json --wait-seconds 1200 --retry-seconds 60
 
       - name: Upload production verification report
         if: always()

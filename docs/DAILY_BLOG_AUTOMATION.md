@@ -47,9 +47,11 @@ Asia/Kolkata day. The homepage's large card always uses the newest published
 blog, so that article becomes the day's highlighted post automatically.
 
 The live verification now checks the homepage's large card as well as the
-article route, `/blog`, and `/sitemap.xml`. A run fails when the article is
-published but the homepage still highlights another post. This means the
-requester only needs to provide the daily blog content.
+article route, `/blog`, and `/sitemap.xml`. Because the production deployment
+can take several minutes to propagate, the workflow retries these checks for
+up to 20 minutes. It fails only when the article is published but the homepage
+still highlights another post after that window. This means the requester only
+needs to provide the daily blog content.
 
 ## Safety and idempotency
 
