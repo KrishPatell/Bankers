@@ -12,6 +12,10 @@ The requested action is: `Publish this blog.` The publish operator must use the
 repository tool below, inspect its output, build locally, and obtain the usual
 deployment approval separately. This workflow does **not** deploy by itself.
 
+For a daily blog, the operator only needs the article, thumbnail, and author.
+Publishing uses that day's Asia/Kolkata date, and the newest published article
+is highlighted automatically in the homepage's large latest-post card.
+
 ## Bankers Notes (Dr. Mohal Banker only)
 
 `/bankers-notes` is Dr. Mohal Banker's personal article archive. It uses the

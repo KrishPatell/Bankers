@@ -85,7 +85,7 @@ jobs:
           fi
           git push origin HEAD:main
 
-      - name: Verify production URL, listing, and sitemap
+      - name: Verify production URL, listing, sitemap, and homepage highlight
         if: ${{ inputs.dry_run != true && (steps.prepare.outputs.actionable == 'true' || steps.prepare.outputs.needs_retrigger == 'true') }}
         run: python tools/check_live.py --report automation-report.json --output live-report.json
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -11,6 +12,15 @@ from pathlib import Path
 
 
 BASE = "https://bankersvascular.com"
+
+
+def featured_home_url(homepage: str) -> str:
+    """Return the URL in the homepage's large latest-blog card."""
+    match = re.search(
+        r'(?s)class="blog-list-left[^\"]*".*?href="(/blog/[^\"]+)"',
+        homepage,
+    )
+    return match.group(1) if match else ""
 
 
 def fetch(url: str) -> tuple[int, str]:
@@ -31,6 +41,8 @@ def main() -> int:
     args = parser.parse_args()
     source = json.loads(args.report.read_text(encoding="utf-8"))
     checks = []
+    homepage_status, homepage = fetch(f"{BASE}/")
+    homepage_featured_url = featured_home_url(homepage)
     for item in source.get("results", []):
         if item.get("status") not in {"Prepared", "Already Published"}:
             continue
@@ -50,8 +62,12 @@ def main() -> int:
         item["linked_from_blog"] = f"/blog/{slug}" in listing
         item["sitemap_status"], sitemap = fetch(f"{BASE}/sitemap.xml")
         item["in_sitemap"] = f"{BASE}/blog/{slug}" in sitemap
+        item["homepage_status"] = homepage_status
+        item["homepage_featured_url"] = homepage_featured_url
+        item["featured_on_home"] = homepage_featured_url == f"/blog/{slug}"
         item["ok"] = all((item["status"] == 200, item["has_slug"], item["listing_status"] == 200,
-                          item["linked_from_blog"], item["sitemap_status"] == 200, item["in_sitemap"]))
+                          item["linked_from_blog"], item["sitemap_status"] == 200, item["in_sitemap"],
+                          item["homepage_status"] == 200, item["featured_on_home"]))
     result = {"base": BASE, "checks": checks, "ok": bool(checks) and all(item["ok"] for item in checks)}
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))

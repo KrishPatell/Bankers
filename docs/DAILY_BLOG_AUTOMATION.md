@@ -39,6 +39,18 @@ Cloudflare API token. It pushes only validated CMS/image source changes and
 then checks the non-www production URL, `/blog`, and `/sitemap.xml` before
 considering the article published.
 
+## Daily homepage highlight rule
+
+The daily publishing rule is simple. The requester supplies the blog article
+and thumbnail, and the automation publishes the row dated for the current
+Asia/Kolkata day. The homepage's large card always uses the newest published
+blog, so that article becomes the day's highlighted post automatically.
+
+The live verification now checks the homepage's large card as well as the
+article route, `/blog`, and `/sitemap.xml`. A run fails when the article is
+published but the homepage still highlights another post. This means the
+requester only needs to provide the daily blog content.
+
 ## Safety and idempotency
 
 - Only today's date is eligible. Future rows are left alone, and missed past
@@ -52,7 +64,7 @@ considering the article published.
   for 90 days. A failure leaves a red GitHub Actions run and a step summary;
   enable GitHub repository/Actions notifications for email alerts.
 - No row is reported as published unless the live URL, blog listing, and
-  sitemap checks pass.
+  sitemap checks pass and the same article is in the homepage's large card.
 
 ## Testing
 
