@@ -41,6 +41,17 @@ LOCAL_ZONE = ZoneInfo("Asia/Kolkata")
 DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 IMAGE_EXTENSIONS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 SHEET_SCOPES = ("https://www.googleapis.com/auth/drive.readonly", "https://www.googleapis.com/auth/spreadsheets.readonly")
+GOOGLE_DOC_MIME = "application/vnd.google-apps.document"
+DOCX_MIMES = {
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/msword",
+}
+DOCUMENT_MIMES = {GOOGLE_DOC_MIME, *DOCX_MIMES}
+DRIVE_ID_RE = re.compile(r"(?:/d/|/file/d/|[?&]id=)([A-Za-z0-9_-]{10,})")
+STANDALONE_DRIVE_ID_RE = re.compile(r"[A-Za-z0-9_-]{20,}")
+THUMBNAIL_STATUS_VALUES = {
+    "done", "pending", "yes", "no", "na", "n/a", "notdone", "complete", "completed",
+}
 
 sys.path.insert(0, str(TOOLS))
 import publish_blog  # noqa: E402  (shared publisher guardrails)
@@ -56,6 +67,23 @@ def text(value: Any) -> str:
 
 def normal_header(value: Any) -> str:
     return re.sub(r"[^a-z0-9]+", "", text(value).lower())
+
+
+def extract_drive_file_id(value: Any) -> str:
+    """Return a Drive/Docs file ID from a URL, formula, or pasted ID."""
+    raw = text(value)
+    if not raw:
+        return ""
+    match = DRIVE_ID_RE.search(raw)
+    if match:
+        return match.group(1)
+    if STANDALONE_DRIVE_ID_RE.fullmatch(raw):
+        return raw
+    return ""
+
+
+def status_only_thumbnail(value: Any) -> bool:
+    return normal_header(value) in {normal_header(item) for item in THUMBNAIL_STATUS_VALUES}
 
 
 def slugify(value: str) -> str:
@@ -110,13 +138,27 @@ def row_object(headers: list[str], values: list[Any], row_number: int, sheet_id:
 def sheet_item(row: dict[str, str]) -> dict[str, Any]:
     title = cell(row, "BLOG TITLE", "Blog Title", "Name")
     scheduled = parse_date(cell(row, "Blog date", "Date", "Published On"))
+    doc_reference = cell(
+        row,
+        "Doc ID",
+        "Document ID",
+        "Google Doc ID",
+        "BLOG LINK",
+        "Blog Link",
+        "Blog URL",
+        "Document Link",
+    )
+    thumbnail_reference = cell(row, "thumbnail", "Thumbnail", "Blog Thumbnail")
+    if status_only_thumbnail(thumbnail_reference):
+        thumbnail_reference = ""
     return {
         "title": title,
         "slug": slugify(title) if title else "",
         "scheduled_date": scheduled.isoformat() if scheduled else "",
         "author_label": cell(row, "DR. NAME", "DR NAME", "Author"),
-        "doc_id": cell(row, "Doc ID", "Document ID", "Google Doc ID"),
-        "thumbnail_ref": cell(row, "thumbnail", "Thumbnail", "Blog Thumbnail"),
+        "doc_id": extract_drive_file_id(doc_reference),
+        "doc_ref": doc_reference,
+        "thumbnail_ref": thumbnail_reference,
         "meta_title": cell(row, "Meta tile", "Meta title", "SEO Title"),
         "meta_description": cell(row, "meta discripation", "Meta description", "SEO Description"),
         "submit_status": cell(row, "sumbit /yes not", "submit /yes not", "Submit"),
@@ -153,6 +195,25 @@ class GoogleSource:
         self.drive, self.sheets = required_service_clients()
         self.config = config
         self._thumbnail_files: list[dict[str, Any]] | None = None
+        self._document_cache: dict[str, str] = {}
+        self._thumbnail_manifest = self._load_thumbnail_manifest()
+
+    def _load_thumbnail_manifest(self) -> dict[str, str]:
+        configured = text(self.config.get("thumbnail_manifest"))
+        if not configured:
+            return {}
+        path = Path(configured)
+        if not path.is_absolute():
+            path = ROOT / path
+        if not path.is_file():
+            raise AutomationError(f"thumbnail manifest not found: {path}")
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            raise AutomationError(f"invalid thumbnail manifest: {exc}") from exc
+        if not isinstance(value, dict):
+            raise AutomationError("thumbnail manifest must be a JSON object keyed by ISO date")
+        return {text(key): text(item) for key, item in value.items() if text(key) and text(item)}
 
     def list_files(self, query: str, fields: str) -> list[dict[str, Any]]:
         files: list[dict[str, Any]] = []
@@ -211,6 +272,7 @@ class GoogleSource:
                     spreadsheetId=spreadsheet_id,
                     range=f"'{tab.replace(chr(39), chr(39) * 2)}'!A1:Z999",
                     majorDimension="ROWS",
+                    valueRenderOption="FORMULA",
                 ).execute().get("values", [])
                 if not values:
                     continue
@@ -220,12 +282,73 @@ class GoogleSource:
                 for row_number, values_row in enumerate(values[1:], 2):
                     yield row_object(headers, values_row, row_number, spreadsheet_id, tab)
 
+    def resolve_document_id(self, item: dict[str, Any]) -> str:
+        """Resolve a sheet link chip/title to a Drive file ID.
+
+        The live schedule uses a ``BLOG LINK`` file chip rather than a plain
+        ``Doc ID`` column.  Sheets may return the chip's display title instead
+        of its URL, so fall back to an exact Drive filename lookup and fail on
+        ambiguity instead of exporting the wrong article.
+        """
+        direct = text(item.get("doc_id")) or extract_drive_file_id(item.get("doc_ref"))
+        if direct:
+            return direct
+        references = []
+        for value in (item.get("doc_ref"), item.get("title")):
+            value = text(value)
+            if value and value not in references:
+                references.append(value)
+        for reference in references:
+            cache_key = reference.lower()
+            if cache_key in self._document_cache:
+                return self._document_cache[cache_key]
+            escaped = reference.replace("\\", "\\\\").replace("'", "\\'")
+            files = self.list_files(
+                f"name = '{escaped}' and trashed = false",
+                "id,name,mimeType",
+            )
+            candidates = [file for file in files if file.get("mimeType") in DOCUMENT_MIMES]
+            if not candidates:
+                wanted = publish_blog.normalise(Path(reference).stem)
+                candidates = [
+                    file for file in files
+                    if publish_blog.normalise(Path(text(file.get("name"))).stem) == wanted
+                    and file.get("mimeType") in DOCUMENT_MIMES
+                ]
+            if len(candidates) == 1:
+                resolved = text(candidates[0].get("id"))
+                self._document_cache[cache_key] = resolved
+                return resolved
+            if len(candidates) > 1:
+                names = ", ".join(text(file.get("name")) for file in candidates)
+                raise AutomationError(f"ambiguous Drive document reference {reference!r}: {names}")
+        raise AutomationError(
+            f"could not resolve a Google Doc/DOCX for {item.get('title')!r}; "
+            "add the BLOG LINK chip or a Drive filename"
+        )
+
     def export_docx(self, file_id: str, destination: Path) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_-]{10,}", file_id):
             raise AutomationError(f"invalid Google Doc ID: {file_id!r}")
         try:
-            content = self.drive.files().export(fileId=file_id, mimeType=DOCX_MIME).execute()
+            metadata = self.drive.files().get(
+                fileId=file_id,
+                fields="id,name,mimeType",
+                supportsAllDrives=True,
+            ).execute()
+            mime_type = text(metadata.get("mimeType"))
+            if mime_type == GOOGLE_DOC_MIME:
+                content = self.drive.files().export(fileId=file_id, mimeType=DOCX_MIME).execute()
+            elif mime_type in DOCX_MIMES:
+                content = self.drive.files().get_media(fileId=file_id, supportsAllDrives=True).execute()
+            else:
+                display_name = text(metadata.get("name")) or file_id
+                raise AutomationError(
+                    f"Drive file {display_name!r} is not a Google Doc or DOCX"
+                )
         except Exception as exc:
+            if isinstance(exc, AutomationError):
+                raise
             raise AutomationError(f"could not export Google Doc {file_id}: {exc}") from exc
         if not isinstance(content, bytes) or not content.startswith(b"PK"):
             raise AutomationError(f"Google Doc export {file_id} was not a DOCX")
@@ -247,6 +370,13 @@ class GoogleSource:
     def download_thumbnail(self, item: dict[str, Any], destination_dir: Path) -> Path:
         ref = item["thumbnail_ref"]
         slug = item["slug"]
+        manifest_ref = self._thumbnail_manifest.get(text(item.get("scheduled_date")))
+        if not ref and manifest_ref:
+            manifest_path = Path(manifest_ref)
+            if not manifest_path.is_absolute():
+                manifest_path = ROOT / manifest_path
+            if manifest_path.is_file() and manifest_path.suffix.lower() in IMAGE_EXTENSIONS:
+                return manifest_path
         files = self.thumbnail_files()
         explicit_id = None
         if ref and ref.lower() not in {"pending", "no", "n/a", "na"}:
@@ -399,6 +529,21 @@ def run(target_date: date, config: dict[str, Any], report_path: Path, dry_run: b
         report["message"] = "No blog is scheduled for today. Future and missed rows were not published."
         write_report(report_path, report)
         return report
+    if len(todays) > 1:
+        report["message"] = "More than one blog is scheduled for today; nothing was published."
+        report["results"] = [
+            {
+                "source_key": item["source_key"],
+                "title": item["title"],
+                "scheduled_date": item["scheduled_date"],
+                "slug": item["slug"],
+                "status": "Failed",
+                "reason": "duplicate schedule date; keep exactly one row per Asia/Kolkata day",
+            }
+            for item in todays
+        ]
+        write_report(report_path, report)
+        raise AutomationError("more than one blog is scheduled for today; nothing was published")
 
     with tempfile.TemporaryDirectory(prefix="bankers-daily-blog-") as temp_dir:
         temp = Path(temp_dir)
@@ -422,8 +567,10 @@ def run(target_date: date, config: dict[str, Any], report_path: Path, dry_run: b
                 continue
             if item["slug"] in existing and status_code != 200:
                 report["needs_retrigger"] = True
-            if not item["doc_id"]:
-                result["reason"] = "missing Doc ID in schedule row"
+            try:
+                document_id = source.resolve_document_id(item)
+            except AutomationError as exc:
+                result["reason"] = str(exc)
                 continue
             if not item["author_label"]:
                 result["reason"] = "missing author in schedule row"
@@ -431,7 +578,7 @@ def run(target_date: date, config: dict[str, Any], report_path: Path, dry_run: b
             try:
                 resolved_author = author_name(item["author_label"], config)
                 docx = temp / f"{item['slug']}.docx"
-                source.export_docx(item["doc_id"], docx)
+                source.export_docx(document_id, docx)
                 thumbnail = source.download_thumbnail(item, temp)
                 command = [
                     sys.executable,
@@ -455,6 +602,7 @@ def run(target_date: date, config: dict[str, Any], report_path: Path, dry_run: b
                 result.update({
                     "status": "Dry Run" if dry_run else "Prepared",
                     "author": resolved_author,
+                    "doc_id": document_id,
                     "thumbnail": thumbnail.name,
                     "publisher_output": completed.stdout.strip(),
                 })

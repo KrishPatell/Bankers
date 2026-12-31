@@ -1,8 +1,8 @@
 # Daily blog automation
 
 The repository now contains a GitHub Actions publisher at
-`.github/workflows/daily-blog-publish.yml`. It runs at **01:30 UTC**, which is
-**07:00 Asia/Kolkata (IST)**, and can also be started manually with a dry-run.
+`.github/workflows/daily-blog-publish.yml`. It runs at **00:30 UTC**, which is
+**06:00 Asia/Kolkata (IST)**, and can also be started manually with a dry-run.
 
 GitHub Actions schedules are best-effort. They do not guarantee that a runner
 starts at exactly 07:00:00 IST. This workflow uses the scheduled run as the
@@ -24,13 +24,20 @@ folder. Add these repository secrets:
 | `GOOGLE_DRIVE_SCHEDULE_FOLDER_ID` | Optional folder containing future monthly Sheets; enabling this activates discovery by tab/name convention |
 | `GOOGLE_DRIVE_THUMBNAIL_FOLDER_ID` | Optional folder containing future thumbnail images |
 
-The October sheet ID is kept in `automation/daily_blog_config.json` so the
-existing schedule works before a folder is configured. Future tabs should use
-the existing `JAN-2026`, `FEB-2026`, … naming convention. If a folder secret is
-present, all matching monthly Sheets in that folder are discovered
-automatically. The `thumbnail` cell may contain an exact Drive file ID or file
-name; otherwise the image is matched to the blog slug. Missing or ambiguous
-images fail safely and are not published.
+The Dr.Blog Sheet ID is kept in `automation/daily_blog_config.json` so the
+existing schedule works before a folder is configured. The January 2027 tab
+uses the existing `Blog date`, `BLOG TITLE`, `BLOG LINK`, `DR. NAME`, and
+`thumbnail` columns. The publisher reads the `BLOG LINK` file chip (or
+resolves its displayed Drive filename) and treats status values such as
+`DONE` in the thumbnail column as a status, not as an image filename. Future
+tabs should use the existing `JAN-2026`, `FEB-2026`, … naming convention. If a
+folder secret is present, all matching monthly Sheets in that folder are
+discovered automatically. The `thumbnail` cell may contain an exact Drive file
+ID or file name; otherwise the image is matched to the blog slug. The committed
+January 2027 manifest maps each date to its supplied thumbnail, while later
+dates can continue to use exact Drive filenames or slug-named repository
+images. Missing or ambiguous documents/images fail safely and are not
+published.
 
 The GitHub Actions job needs `contents: write` on the repository. Cloudflare
 must remain connected to `origin/main` with its normal build command
@@ -57,10 +64,12 @@ needs to provide the daily blog content.
 
 - Only today's date is eligible. Future rows are left alone, and missed past
   dates are reported in the run artifact rather than bulk-published.
+- Exactly one row may match today's Asia/Kolkata date; duplicate dates stop the
+  run before any article is prepared.
 - A live HTTP 200 page containing the expected slug is reported as
   `Already Published`.
 - Existing CMS rows are updated by the stable slug rather than duplicated.
-- The source row's `Doc ID`, date, title, author, metadata, and thumbnail are
+- The source row's document link, date, title, author, metadata, and thumbnail are
   validated before the local publisher is called.
 - Each run uploads a JSON source report and a production verification report
   for 90 days. A failure leaves a red GitHub Actions run and a step summary;

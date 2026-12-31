@@ -29,6 +29,31 @@ class DailyBlogHelpersTest(unittest.TestCase):
         self.assertEqual(item["author_label"], "DR.TENSI")
         self.assertEqual(item["doc_id"], "1H3uF0aL5MMy9zJDVvUq5hbORfDRTvsEXrJuhZOPqMGc")
 
+    def test_blog_link_chips_and_thumbnail_status_are_mapped(self):
+        row = {
+            "Blog date": "01/01/2027",
+            "BLOG TITLE": "Flat Feet vs Normal Foot Arches",
+            "BLOG LINK": "https://docs.google.com/document/d/1H3uF0aL5MMy9zJDVvUq5hbORfDRTvsEXrJuhZOPqMGc/edit",
+            "DR. NAME": "DR.TENSI",
+            "thumbnail": "DONE",
+            "_row_number": "2",
+            "_sheet_id": "sheet-id",
+            "_sheet_name": "JAN-2027",
+            "_source_key": "sheet-id:JAN-2027:2",
+        }
+        item = daily_blog.sheet_item(row)
+        self.assertEqual(item["doc_id"], "1H3uF0aL5MMy9zJDVvUq5hbORfDRTvsEXrJuhZOPqMGc")
+        self.assertEqual(item["doc_ref"], row["BLOG LINK"])
+        self.assertEqual(item["thumbnail_ref"], "")
+
+    def test_drive_id_can_be_read_from_a_hyperlink_formula(self):
+        self.assertEqual(
+            daily_blog.extract_drive_file_id(
+                '=HYPERLINK("https://drive.google.com/open?id=1H3uF0aL5MMy9zJDVvUq5hbORfDRTvsEXrJuhZOPqMGc","article")'
+            ),
+            "1H3uF0aL5MMy9zJDVvUq5hbORfDRTvsEXrJuhZOPqMGc",
+        )
+
     def test_title_and_slug_are_stable(self):
         title = "What Does an Interventional Radiologist Do? Conditions Treated Without Major Surgery"
         self.assertEqual(

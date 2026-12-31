@@ -5,6 +5,7 @@
   "schedule_name_regex": "^(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[-_ ]20\\d{2}$",
   "schedule_folder_id_env": "GOOGLE_DRIVE_SCHEDULE_FOLDER_ID",
   "thumbnail_folder_id_env": "GOOGLE_DRIVE_THUMBNAIL_FOLDER_ID",
+  "thumbnail_manifest": "automation/january_2027_thumbnails.json",
   "author_aliases": {
     "DR.TENSI": "Dr. Tensi Trivedi"
   }
