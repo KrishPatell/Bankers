@@ -606,21 +606,23 @@ def blog_topics(item):
 BLOG_RELATION_PATTERNS = {
     "varicose": (
         r"\bvaricose vein", r"\bsclerotherap", r"\bvenaseal\b",
-        r"\bchronic venous", r"\bvenous ulcer",
+        r"\bchronic venous", r"\bvenous ulcer", r"\bvein(?:s)?\b",
     ),
     "knee-joint": (
         r"\bknee\b", r"\bjoint\b", r"\bosteoarthritis\b",
         r"\bgenicular\b", r"\bgae\b", r"\bheel pain\b",
-        r"\bfrozen shoulder\b", r"\brotator cuff\b",
     ),
     "prp": (
         r"\bprp\b", r"\bplatelet.rich plasma\b", r"\bregenerative\b",
         r"\bmuscle strain\b", r"\bsports injur",
     ),
     "vascular": (
-        r"\bperipheral artery\b", r"\bpad\b", r"\bdeep vein thrombosis\b",
+        r"\bperipheral artery\b", r"(?<!fat )\bpad\b", r"\bdeep vein thrombosis\b",
         r"\bdvt\b", r"\bvascular ultrasound\b", r"\bvascular malformation\b",
-        r"\bvenous ulcer\b", r"\bblood circulation\b",
+        r"\bvenous ulcer\b", r"\bvenous malformation(?:s)?\b",
+        r"\bblood circulation\b", r"\bblood flow\b",
+        r"\bblood vessel", r"\bblocked (?:blood )?vessel", r"\bthrombus\b",
+        r"\bvascular disease\b", r"\barter(?:y|ies)\b",
     ),
     "womens-health": (
         r"\bpregnan", r"\buterine\b", r"\bfibroid\b", r"\bfibroadenoma\b",
@@ -643,6 +645,65 @@ BLOG_RELATION_PATTERNS = {
     "fibroadenoma": (r"\bfibroadenoma\b",),
     "frozen-shoulder": (r"\bfrozen shoulder\b", r"\badhesive capsulitis\b"),
     "knee-pain": (r"\bknee pain\b", r"\bknee osteoarthritis\b"),
+    # Existing blog topics that were previously absent from the recommendation
+    # vocabulary. Keep each group clinically focused so the section never
+    # falls back to an unrelated recent post.
+    "shoulder": (
+        r"\bshoulder\b", r"\brotator cuff\b", r"\badhesive capsulitis\b",
+        r"\bcalcific tendinitis\b", r"\bbicipital tendinitis\b", r"\btech neck\b",
+    ),
+    "elbow": (r"\belbow\b", r"\btennis elbow\b", r"\bgolfer.?s elbow\b"),
+    "lymphedema": (
+        r"\blymphedema\b", r"\blymph(?:atic|oedema|edema)\b",
+        r"\blymph node\b", r"\bmanual lymphatic\b", r"\bmld\b",
+        r"\bfibroedema\b",
+    ),
+    "varicocele": (
+        r"\bvaricocele\b", r"\bscrotal\b", r"\btesticular\b",
+        r"\bmale infertility\b", r"\bhydrocele\b",
+    ),
+    "diabetic-neuropathy": (
+        r"\bdiabet(?:ic|es)\b", r"\bneuropath", r"\bnerve pain\b",
+        r"\bnerve damage\b", r"\bcarpal tunnel\b", r"\bnumbness\b",
+        r"\bb12\b", r"\bblood sugar\b",
+    ),
+    "foot-lower-limb": (
+        r"\bflat feet?\b", r"\bfoot arch", r"\bplantar fasciitis\b",
+        r"\bheel\b", r"\bachilles\b", r"\bankle\b", r"\bbunion",
+        r"\bhallux\b", r"\bhaglund\b", r"\bmorton.?s neuroma\b",
+        r"\bcorn\b", r"\bwart\b", r"\btoe\b", r"\bfoot\b",
+    ),
+    "hair": (
+        r"\bhair (?:loss|fall|thinning)\b", r"\bhair restoration\b",
+        r"\btemporal artery\b", r"\balopecia\b",
+    ),
+    "pelvic": (
+        r"\bpelvic\b", r"\bovarian vein\b", r"\bpelvic congestion\b",
+        r"\bmay.thurner\b", r"\bnutcracker syndrome\b",
+    ),
+    "bariatric": (
+        r"\bbariatric\b", r"\bgastric artery\b", r"\bweight loss\b",
+        r"\bobes(?:ity|e)\b", r"\bmetabolic\b", r"\bvisceral fat\b",
+        r"\bweight management\b", r"\blosing weight\b", r"\bcrash diet",
+        r"\bcalorie", r"\bappetite\b", r"\bdiet\b",
+    ),
+    "malformation": (
+        r"\bmalformations?\b", r"\bklippel.trenaunay\b", r"\bvenous malformation\b",
+        r"\bmoyamoya\b",
+    ),
+    "pain-management": (
+        r"\bchronic pain\b", r"\bbody pain\b", r"\bmusculoskeletal pain\b",
+        r"\bpain management\b", r"\bpainkillers?\b", r"\banti.inflammatory\b",
+        r"\bphysiotherap", r"\btendon(?:itis|opathy)?\b", r"\bav[nm]\b",
+        r"\bpain mapping\b", r"\boveruse\b", r"\bleg pain\b",
+        r"\bpersistent pain\b", r"\bnerve health\b",
+    ),
+    "interventional": (
+        r"\bembol(?:ization|isation)\b", r"\binterventional radiolog",
+        r"\bimage[- ]guided\b", r"\bminimally invasive\b",
+        r"\bnon[- ]surgical\b", r"\bpinhole surgery\b", r"\bday[- ]care\b",
+        r"\blocal ana?esthesia\b",
+    ),
 }
 
 # A direct relation always outranks a close treatment relation.  These links
@@ -654,8 +715,8 @@ BLOG_RELATION_FAMILIES = {
     "knee-joint": {"knee-pain", "gae", "nanofat", "prp", "frozen-shoulder"},
     "prp": {"knee-joint", "knee-pain", "nanofat", "frozen-shoulder"},
     "frozen-shoulder": {"knee-joint", "knee-pain", "prp"},
-    "varicose": {"vascular"},
-    "vascular": {"varicose"},
+    "varicose": {"vascular", "interventional"},
+    "vascular": {"varicose", "interventional"},
     "piles": {"piles-prostate", "hae"},
     "hae": {"piles-prostate", "piles"},
     "prostate": {"piles-prostate", "pae"},
@@ -663,12 +724,27 @@ BLOG_RELATION_FAMILIES = {
     "piles-prostate": {"piles", "hae", "prostate", "pae"},
     "fibroadenoma": {"womens-health"},
     "womens-health": {"fibroadenoma"},
+    "shoulder": {"elbow", "knee-joint", "prp", "pain-management", "interventional"},
+    "elbow": {"shoulder", "knee-joint", "prp", "pain-management", "interventional"},
+    "lymphedema": {"vascular", "varicose", "malformation", "interventional"},
+    "varicocele": {"vascular", "varicose", "interventional"},
+    "diabetic-neuropathy": {"foot-lower-limb", "vascular", "pain-management", "interventional"},
+    "foot-lower-limb": {"diabetic-neuropathy", "knee-joint", "pain-management", "vascular", "interventional"},
+    "hair": {"vascular", "interventional"},
+    "pelvic": {"womens-health", "vascular", "interventional"},
+    "bariatric": {"weight-metabolic", "interventional"},
+    "malformation": {"vascular", "interventional"},
+    "pain-management": {"shoulder", "elbow", "knee-joint", "prp", "foot-lower-limb", "vascular", "interventional"},
+    "interventional": {"vascular", "pain-management", "bariatric", "malformation", "shoulder", "elbow", "varicocele", "pelvic"},
 }
 
 BLOG_RELATION_WEIGHTS = {
     "nanofat": 10, "gae": 10, "hae": 10, "pae": 10,
     "prostate": 8, "piles": 8, "fibroadenoma": 8,
-    "frozen-shoulder": 7, "knee-pain": 7,
+    "frozen-shoulder": 7, "knee-pain": 7, "shoulder": 7, "elbow": 7,
+    "lymphedema": 9, "varicocele": 9, "diabetic-neuropathy": 7,
+    "foot-lower-limb": 7, "hair": 8, "pelvic": 7, "bariatric": 8,
+    "malformation": 8, "pain-management": 5, "interventional": 2,
 }
 
 
